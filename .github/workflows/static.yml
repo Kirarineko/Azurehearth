@@ -10,13 +10,15 @@ on:
   workflow_dispatch:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# actions: read 是下面"等制品可见"那一步查制品列表用的
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+# We do NOT cancel in-progress runs as we want these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
@@ -31,13 +33,45 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 章节清单在部署时现算现传，保证线上的 index.json 永远和章节内容对得上。
+      # （不要靠"另一个工作流提交回仓库"：GITHUB_TOKEN 的 push 不会触发本工作流，
+      #   那样的提交永远等不到部署。）
+      - name: 生成章节清单 index.json
+        run: python scripts/gen_index.py
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           # Upload entire repository
           path: '.'
+
+      # deploy-pages 查制品列表时不重试；GitHub 偶发"刚传完还查不到"，
+      # 表现为 "No artifacts named github-pages were found"。这里先轮询等它可见。
+      - name: 等制品可见
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 20); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+                  --jq '[.artifacts[] | select(.name == "github-pages")] | length')
+            if [ "$n" = "1" ]; then
+              echo "制品已可见（第 $i 次检查）"
+              exit 0
+            fi
+            echo "第 $i 次检查：还没看到 github-pages，等 3 秒"
+            sleep 3
+          done
+          echo "等了 60 秒仍没看到制品，交给下一步报错"
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

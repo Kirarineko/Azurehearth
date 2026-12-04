@@ -3,8 +3,8 @@
 `index.json` 是阅读器的**主清单**：它走 GitHub Pages 的 CDN，没有限流，  
 正常情况下读者根本不会去碰 GitHub API 那 60 次/小时的限额。
 
-它由 **GitHub Actions 自动生成**——你 push 章节之后工作流会重新生成并提交，  
-本地什么都不用做。
+它由**部署工作流在每次发布时现算现传**——你 push 章节之后，  
+GitHub Actions 会重新生成 `index.json` 并跟着站点一起发布，本地什么都不用做。
 
 ## 1. 清单来源顺序
 
@@ -49,14 +49,26 @@
 
 **改章节名 = 改文件名**，改完 push 就行，目录、气泡、搜索结果都会自动跟着变。
 
-## 3. 自动生成（GitHub Actions）
+## 3. 自动生成（部署时）
 
-`.github/workflows/index.yml`：
+`.github/workflows/static.yml` 的部署 job 里，上传制品**之前**跑 `python scripts/gen_index.py`：
 
-- **触发**：`push` 到 `main` 且改动落在 `心火长明/**`（或改了生成脚本 / 工作流本身），也可以在 Actions 页面手动触发
-- **动作**：跑 `python scripts/gen_index.py`，`index.json` 有变化才提交
-- **不会死循环**：提交 `index.json` 不触碰章节目录，不会再次触发自己
-- 提交 `index.json` 会顺带触发 Pages 部署（`static.yml`），这是想要的效果
+- **触发**：`push` 到 `main`，或在 Actions 页面手动跑（`workflow_dispatch`）
+- **动作**：检出仓库 → 生成 `index.json` → 上传整个仓库作为制品 → 部署到 Pages
+- 所以线上的 `index.json` 永远和同一次发布的章节内容对得上，**不会过期**
+
+> 仓库里那份 `index.json` 只是给本地预览用的（`python -m http.server`），  
+> 可能比线上的旧 —— 以线上为准。
+
+### 为什么不用"另一个工作流提交回仓库"
+
+试过，踩了两个坑：
+
+1. **GITHUB_TOKEN 的 push 不会触发其它工作流**（GitHub 的规定）。  
+   清单工作流提交的新 `index.json` 永远等不到部署，线上还是旧的那份。
+2. `deploy-pages` 查制品列表时不重试，GitHub 偶发「刚传完还查不到」，  
+   表现为 `No artifacts named github-pages were found`。  
+   现在部署前加了一步「等制品可见」轮询（最多 60 秒）来规避。
 
 ### 手动跑
 
@@ -95,7 +107,7 @@ python scripts/gen_index.py --check    # 只检查，不写；过期时退出码
 
 ## 6. 需要满足的前提
 
-- `index.json` 要和章节一起部署（GitHub Pages 部署整个仓库，天然满足）
+- 部署时会重新生成 `index.json` 并和章节一起发布（`scripts/gen_index.py` 必须在仓库里）
 - 兜底用的 GitHub API 要求仓库 `BOOK.repo`（现在是 `Kirarineko/Azurehearth`）是**公开**的，  
   匿名访问每小时 60 次（**按 IP 计**，不是按仓库）。正常流程根本用不到它
 - `index.json` 里的 `path` 必须是仓库里真实存在的路径，否则那一章会加载失败

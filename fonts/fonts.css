@@ -1,0 +1,17 @@
+/* 本地自托管字体（子集：GB2312 + 正文用字 + 常用符号），来源见同目录 OFL-*.txt
+ * 原始字体：Google Fonts 的 Noto Sans SC / Noto Serif SC 可变字体（wght 轴）
+ * 子集化：fontTools，只保留 GB2312 汉字、界面与正文用到的字、常用标点符号 */
+@font-face{
+  font-family:"Noto Sans SC";
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+  src:url("NotoSansSC.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Noto Serif SC";
+  font-style:normal;
+  font-weight:200 900;
+  font-display:swap;
+  src:url("NotoSerifSC.woff2") format("woff2");
+}

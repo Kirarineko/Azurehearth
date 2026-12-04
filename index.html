@@ -1,720 +1,1361 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-mode="day" data-bg="white" data-font="serif">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<title>青空归处：心火长明</title>
-<meta name="description" content="《心火长明》在线阅读">
+<title>青空归处</title>
+<meta name="description" content="《青空归处》在线阅读">
 <!-- PWA -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f7f2e8" id="meta-theme-color">
+<meta name="theme-color" content="#ffffff" id="meta-theme-color">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="心火长明">
+<meta name="apple-mobile-web-app-title" content="青空归处">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<!-- 字体：本地自托管（fonts/ 下是子集化后的 Noto Sans SC / Noto Serif SC，来源与许可见 fonts/OFL-*.txt） -->
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* ============ 主题变量 ============ */
+/* ================================================================
+ * 主题变量
+ *   data-mode = day | night
+ *   data-bg   = 日间 white / paper / green，夜间 n1 / n2 / n3
+ *   data-font = sans | serif
+ * ============================================================== */
 :root{
   --accent:#e05d4e;
-  --radius:12px;
+  --fs:18px;
+  --lh:1.9;
+  --font-sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --ff:var(--font-serif);
 }
-html[data-theme="light"]{
-  --bg:#f7f2e8; --text:#3b3733; --muted:#9a9187;
-  --bar-bg:rgba(255,253,248,.96); --bar-text:#4a453f; --border:#e6ded0;
-  --panel-bg:#fffdf8; --hover:rgba(0,0,0,.05);
+html[data-font="sans"]{ --ff:var(--font-sans); }
+html[data-font="serif"]{ --ff:var(--font-serif); }
+
+html[data-mode="day"][data-bg="white"]{
+  --bg:#ffffff; --text:#22201e; --muted:#a3a09b;
+  --bar:rgba(255,255,255,.97); --bar-text:#33312e; --border:#eceae6;
+  --panel:#ffffff; --hover:rgba(0,0,0,.05); --shadow:rgba(0,0,0,.18);
 }
-html[data-theme="eye"]{
-  --bg:#d3e4cf; --text:#33402f; --muted:#7c8a76;
-  --bar-bg:rgba(233,243,230,.96); --bar-text:#3c4a38; --border:#c2d4bd;
-  --panel-bg:#eaf3e6; --hover:rgba(0,0,0,.05);
+html[data-mode="day"][data-bg="paper"]{
+  --bg:#f6f0e1; --text:#3b3733; --muted:#9a9187;
+  --bar:rgba(251,247,236,.97); --bar-text:#4a453f; --border:#e6dcc8;
+  --panel:#fbf7ec; --hover:rgba(0,0,0,.05); --shadow:rgba(60,45,20,.22);
 }
-html[data-theme="dark"]{
-  --bg:#161616; --text:#9c9c9c; --muted:#5c5c5c;
-  --bar-bg:rgba(31,31,31,.96); --bar-text:#b5b5b5; --border:#2c2c2c;
-  --panel-bg:#1f1f1f; --hover:rgba(255,255,255,.07);
+html[data-mode="day"][data-bg="green"]{
+  --bg:#d5e8d0; --text:#2e3a2c; --muted:#73856e;
+  --bar:rgba(226,240,222,.97); --bar-text:#384634; --border:#bfd6b9;
+  --panel:#e2f0de; --hover:rgba(0,0,0,.05); --shadow:rgba(20,50,20,.22);
+}
+html[data-mode="night"][data-bg="n1"]{
+  --bg:#1c1c1d; --text:#a8a8a8; --muted:#6b6b6b;
+  --bar:rgba(36,36,37,.97); --bar-text:#c2c2c2; --border:#303031;
+  --panel:#242425; --hover:rgba(255,255,255,.07); --shadow:rgba(0,0,0,.6);
+}
+html[data-mode="night"][data-bg="n2"]{
+  --bg:#121213; --text:#9f9f9f; --muted:#616161;
+  --bar:rgba(28,28,29,.97); --bar-text:#b9b9b9; --border:#272728;
+  --panel:#1b1b1c; --hover:rgba(255,255,255,.07); --shadow:rgba(0,0,0,.66);
+}
+html[data-mode="night"][data-bg="n3"]{
+  --bg:#000000; --text:#969696; --muted:#585858;
+  --bar:rgba(16,16,16,.97); --bar-text:#b2b2b2; --border:#1f1f1f;
+  --panel:#0e0e0e; --hover:rgba(255,255,255,.08); --shadow:rgba(0,0,0,.75);
 }
 
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{
   background:var(--bg); color:var(--text);
-  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-  transition:background .3s,color .3s;
-  user-select:none;-webkit-user-select:none;
+  font-family:var(--font-sans);
+  transition:background .25s,color .25s;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
-/* ============ 阅读区 ============ */
-#stage{position:fixed;inset:0}
+/* ================================================================
+ * 舞台与页面
+ * ============================================================== */
+#stage{position:fixed;inset:0;perspective:1600px;overflow:hidden;background:var(--bg)}
 
-/* 翻页模式：上下两层真实页面 */
-#page-area{
-  position:absolute;inset:0;
-  padding:calc(18px + env(safe-area-inset-top)) 20px calc(46px + env(safe-area-inset-bottom));
-  overflow:hidden;
-}
 .page{
-  position:absolute;
-  top:calc(18px + env(safe-area-inset-top));
-  bottom:calc(46px + env(safe-area-inset-bottom));
-  left:20px;right:20px;
+  position:absolute;inset:0;
+  padding:calc(22px + env(safe-area-inset-top)) 24px calc(50px + env(safe-area-inset-bottom));
+  background:var(--bg);color:var(--text);
   overflow:hidden;
-  background:var(--bg);
-  transition:background .3s;
 }
-#page-under{z-index:1}
-#page-over{z-index:2}
-/* 垫在底下的页面：缩小 + 模糊 + 变暗 */
-.page.zoom{
-  transform:scale(.94);
-  filter:blur(4px);
-  opacity:.7;
+.page-inner{
+  height:100%;
+  font-family:var(--ff);
+  font-size:var(--fs);
+  line-height:var(--lh);
+  word-break:break-word;
+  overflow-wrap:anywhere;
 }
-/* 正在滑走的页面：投影增强层次 */
-.page.sliding-next{box-shadow:-14px 0 30px rgba(0,0,0,.22)}
-.page.sliding-prev{box-shadow:14px 0 30px rgba(0,0,0,.22)}
+/* 测量层：与真实页面同宽同字体，不可见 */
+#measurer{visibility:hidden;pointer-events:none;z-index:-1}
 
-/* 滚动模式 */
-#scroll-area{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
-#scroll-content{max-width:680px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 22px calc(60vh)}
-
-body.mode-scroll #page-area{display:none}
-body.mode-scroll #scroll-area{display:block}
-
-/* 正文排版（两种模式共用） */
-.content{font-size:18px;line-height:1.9}
-.content h1{font-size:1.28em;font-weight:700;margin:0 0 1.1em;line-height:1.5}
-.content h2{font-size:1.05em;font-weight:600;margin:1.2em 0 .8em;color:var(--muted)}
-.content p{margin:0 0 .7em;text-indent:2em;text-align:justify;word-break:break-word}
-
-.font-sans .content, .content.font-sans{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
-.font-serif .content, .content.font-serif{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif}
-
-/* 分页测量容器（不可见） */
-#measurer{position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none}
-
-/* 页脚信息（翻页模式） */
-#page-foot{
-  position:absolute;left:20px;right:20px;bottom:calc(12px + env(safe-area-inset-bottom));
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:12px;color:var(--muted);pointer-events:none;z-index:3;
+/* ---- 正文排版 ---- */
+.page-inner p{margin:0 0 .9em;text-indent:2em;text-align:justify;white-space:pre-line}
+.page-inner h1{
+  font-size:1.5em;line-height:1.5;font-weight:700;
+  text-align:center;margin:.3em 0 1.3em;letter-spacing:.02em;
 }
-body.mode-scroll #page-foot{display:none}
+.page-inner h2{font-size:1.25em;line-height:1.5;font-weight:700;margin:1em 0 .7em}
+.page-inner h3{font-size:1.1em;line-height:1.5;font-weight:600;margin:.9em 0 .6em}
+.page-inner h4,.page-inner h5,.page-inner h6{font-size:1em;font-weight:600;margin:.9em 0 .6em}
+.page-inner blockquote{
+  margin:.9em 0;padding:.1em 1em;border-left:3px solid var(--border);color:var(--muted);
+}
+.page-inner blockquote p{text-indent:0;margin:0 0 .5em}
+.page-inner blockquote p:last-child{margin-bottom:0}
+.page-inner hr{border:0;height:1px;background:var(--border);margin:1.6em auto;width:38%}
+.page-inner ul,.page-inner ol{margin:.9em 0;padding-left:1.8em}
+.page-inner li{margin:.3em 0}
+.page-inner pre{
+  white-space:pre-wrap;word-break:break-all;
+  background:var(--hover);border-radius:8px;
+  padding:.7em .9em;margin:.9em 0;font-size:.92em;line-height:1.6;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.page-inner code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--hover);border-radius:4px;padding:.05em .3em;font-size:.92em;
+}
+.page-inner pre code{background:none;padding:0}
+.page-inner a{color:var(--accent);text-decoration:underline}
+.page-inner img{display:block;max-width:100%;max-height:60vh;height:auto;margin:.9em auto;border-radius:6px}
 
-/* ============ 点击层 ============ */
-#tap-layer{position:absolute;inset:0;display:flex;z-index:5}
-#tap-layer .zone{flex:1}
-#tap-layer .zone.mid{flex:1.4}
-body.mode-scroll #tap-layer .zone.side{display:none}
-body.mode-scroll #tap-layer .zone{flex:1}
+/* ---- 翻书动画 ---- */
+#shade{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(0,0,0,0) 58%);
+}
+#shade.go{animation:shadeGo .56s ease-in-out}
+@keyframes shadeGo{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
 
-/* ============ 顶栏 / 底栏 ============ */
+#leaf{
+  position:absolute;inset:0;
+  transform-origin:left center;
+  transform-style:preserve-3d;
+  visibility:hidden;pointer-events:none;
+  will-change:transform;
+}
+#leaf.on{visibility:visible}
+#leaf .face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 0 44px var(--shadow);
+}
+#leaf .back{transform:rotateY(180deg)}
+
+/* ---- 页脚：章节名 + 页码 ---- */
+#foot{
+  position:absolute;left:24px;right:24px;z-index:6;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  display:flex;justify-content:space-between;gap:12px;
+  font-size:12px;color:var(--muted);pointer-events:none;
+  font-family:var(--font-sans);
+}
+#foot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#foot-page{flex:0 0 auto}
+
+/* ================================================================
+ * 扉页
+ * ============================================================== */
+.cover{
+  height:100%;display:flex;flex-direction:column;align-items:center;
+  gap:12px;text-align:center;overflow:hidden;
+}
+/* 图片区吃掉剩余空间并可收缩；图片尺寸由 layoutCoverImages() 按 3:4 算好后写进 style */
+.cover-img-wrap{
+  flex:1 1 auto;min-height:0;width:100%;position:relative;
+}
+/* 注意：正文图片规则 .page-inner img 会波及封面图，这里用更高的优先级单独覆盖 */
+.page-inner .cover-img{
+  position:absolute;inset:0;margin:auto;display:block;
+  max-width:none;max-height:none;width:auto;height:auto;object-fit:cover;
+  border-radius:8px;box-shadow:0 10px 34px var(--shadow);background:var(--hover);
+}
+.cover-img-wrap.no-img .cover-img{display:none}
+.cover-fallback{
+  display:none;position:absolute;inset:0;margin:auto;overflow:hidden;
+  border-radius:8px;box-shadow:0 10px 34px var(--shadow);
+  background:linear-gradient(150deg,var(--accent),#8d5fa8);
+  color:#fff;align-items:center;justify-content:center;
+  font-family:var(--font-serif);font-size:20px;font-weight:700;
+  letter-spacing:.1em;padding:18px;line-height:1.7;text-wrap:balance;
+}
+.cover-img-wrap.no-img .cover-fallback{display:flex}
+.cover-title{
+  flex:0 0 auto;font-family:var(--font-serif);
+  font-size:24px;font-weight:700;line-height:1.4;letter-spacing:.04em;
+}
+.cover-author{flex:0 0 auto;font-size:14px;color:var(--muted)}
+.cover-intro{
+  flex:0 1 auto;min-height:0;overflow-y:auto;max-width:34em;max-height:28vh;
+  font-size:13.5px;line-height:1.8;opacity:.86;text-align:justify;padding:0 4px;
+  /* 内容超出时底部渐隐，提示还能往下滚 */
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);
+  mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);
+}
+.cover-meta{flex:0 0 auto;font-size:12px;color:var(--muted)}
+.cover-cta{
+  flex:0 0 auto;margin-top:2px;font-size:14px;color:#fff;background:var(--accent);
+  padding:10px 26px;border-radius:999px;font-weight:500;box-shadow:0 4px 16px var(--shadow);
+}
+.cover-cta small{display:block;font-size:11px;opacity:.9;font-weight:400;margin-top:2px}
+
+/* ================================================================
+ * 点击 / 滑动层
+ * ============================================================== */
+#tap-layer{position:absolute;inset:0;z-index:5}
+
+/* ================================================================
+ * 顶栏 / 底栏
+ * ============================================================== */
 .bar{
-  position:absolute;left:0;right:0;z-index:20;
-  background:var(--bar-bg);color:var(--bar-text);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  transition:transform .25s ease,background .3s;
+  position:fixed;left:0;right:0;z-index:20;
+  background:var(--bar);color:var(--bar-text);
+  transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s;
+  backdrop-filter:saturate(160%) blur(8px);
+  -webkit-backdrop-filter:saturate(160%) blur(8px);
 }
+.bar.hidden{pointer-events:none;opacity:0}
 #topbar{
-  top:0;display:flex;align-items:center;gap:8px;
-  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
-  border-bottom:1px solid var(--border);
+  top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
+  display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);
 }
-#topbar.hidden{transform:translateY(-110%)}
-#topbar .back{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:18px}
-#topbar .back:hover{background:var(--hover)}
-#topbar .book{font-weight:700;font-size:15px;white-space:nowrap}
-#topbar .chap{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#topbar.hidden{transform:translateY(-105%)}
+#btn-exit{
+  flex:0 0 auto;width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+}
+#btn-exit:active{background:var(--hover)}
+#topbar-title{
+  flex:1 1 auto;min-width:0;text-align:center;font-size:16px;font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:38px;
+}
 
 #bottombar{
-  bottom:0;display:flex;
-  padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+  bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));
   border-top:1px solid var(--border);
 }
-#bottombar.hidden{transform:translateY(110%)}
-#bottombar button{
-  flex:1;background:none;border:none;color:var(--bar-text);
-  display:flex;flex-direction:column;align-items:center;gap:3px;
-  font-size:12px;padding:6px 0;cursor:pointer;border-radius:8px;
-  font-family:inherit;
-}
-#bottombar button:hover{background:var(--hover)}
-#bottombar button .ic{font-size:19px;line-height:1}
-#bottombar button.on{color:var(--accent)}
+#bottombar.hidden{transform:translateY(105%)}
 
-/* ============ 目录抽屉 ============ */
-#mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
-#mask.show{opacity:1;pointer-events:auto}
-#drawer{
-  position:fixed;top:0;bottom:0;left:0;width:min(300px,82vw);z-index:31;
-  background:var(--panel-bg);transform:translateX(-105%);
-  transition:transform .28s ease,background .3s;
-  display:flex;flex-direction:column;
+/* ---- 进度条（整本书） ---- */
+.prog{padding:6px 0 14px}
+.prog-top{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  font-size:12px;color:var(--muted);margin-bottom:8px;
 }
-#drawer.show{transform:translateX(0)}
-#drawer .head{padding:calc(16px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid var(--border)}
-#drawer .head .t{font-weight:700;font-size:17px}
-#drawer .head .s{font-size:12px;color:var(--muted);margin-top:4px}
-#drawer .list{flex:1;overflow-y:auto;padding:6px 0}
-#drawer .item{
-  padding:12px 18px;font-size:14.5px;cursor:pointer;color:var(--bar-text);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+#prog-chap{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prog-pct{flex:0 0 auto;font-variant-numeric:tabular-nums}
+#track{position:relative;height:26px;cursor:pointer;touch-action:none}
+#track .rail{
+  position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;
+  border-radius:2px;background:var(--border);
 }
-#drawer .item:hover{background:var(--hover)}
-#drawer .item.cur{color:var(--accent);font-weight:600}
+#track .fill{
+  position:absolute;left:0;top:50%;height:4px;margin-top:-2px;width:0;
+  border-radius:2px;background:var(--accent);
+}
+#track .thumb{
+  position:absolute;left:0;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;
+  border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent);
+}
+#bubble{
+  position:absolute;bottom:26px;left:0;
+  transform:translateX(-50%) scale(.9);transform-origin:bottom center;
+  background:var(--accent);color:#fff;border-radius:8px;padding:6px 11px;
+  font-size:12px;line-height:1.5;text-align:center;white-space:nowrap;
+  pointer-events:none;opacity:0;transition:opacity .14s,transform .14s;
+  box-shadow:0 4px 14px var(--shadow);
+}
+#bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+#bubble::after{
+  content:"";position:absolute;left:50%;bottom:-4px;width:9px;height:9px;
+  background:var(--accent);transform:translateX(-50%) rotate(45deg);
+}
+#bubble .b-no{font-weight:700}
+#bubble .b-name{opacity:.95;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
 
-/* ============ 设置面板 ============ */
+/* ---- 底部三按钮 ---- */
+.btns{display:flex;justify-content:space-around;align-items:center}
+.btn{
+  flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:6px 0;font-size:12px;color:var(--bar-text);
+}
+.btn:active{background:var(--hover);border-radius:10px}
+.btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ================================================================
+ * 底部弹层：目录 / 设置
+ * ============================================================== */
+#mask{
+  position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.42);
+  opacity:0;pointer-events:none;transition:opacity .24s;
+}
+#mask.on{opacity:1;pointer-events:auto}
 .sheet{
-  position:fixed;left:0;right:0;bottom:0;z-index:31;
-  background:var(--panel-bg);border-radius:var(--radius) var(--radius) 0 0;
-  padding:18px 20px calc(20px + env(safe-area-inset-bottom));
-  transform:translateY(105%);transition:transform .28s ease,background .3s;
-  max-height:76vh;overflow-y:auto;
+  position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:760px;margin:0 auto;
+  background:var(--panel);color:var(--text);
+  border-radius:18px 18px 0 0;box-shadow:0 -8px 34px var(--shadow);
+  transform:translateY(104%);transition:transform .3s cubic-bezier(.2,.85,.25,1);
+  display:flex;flex-direction:column;max-height:82vh;
+  padding-bottom:env(safe-area-inset-bottom);
 }
-.sheet.show{transform:translateY(0)}
-.sheet .row{margin-bottom:18px}
-.sheet .row:last-child{margin-bottom:0}
-.sheet .label{font-size:12.5px;color:var(--muted);margin-bottom:9px}
-.sheet .opts{display:flex;gap:10px}
-.sheet .opt{
-  flex:1;padding:9px 0;text-align:center;font-size:14px;cursor:pointer;
-  border:1px solid var(--border);border-radius:8px;color:var(--bar-text);
-  background:none;transition:all .15s;font-family:inherit;
+.sheet.on{transform:none}
+.sheet-head{
+  flex:0 0 auto;position:relative;
+  padding:14px 18px 12px;border-bottom:1px solid var(--border);text-align:center;
 }
-.sheet .opt.on{border-color:var(--accent);color:var(--accent);font-weight:600}
-.sheet .opt.font-sans-demo{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
-.sheet .opt.font-serif-demo{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
-.sheet .stepper{display:flex;align-items:center;gap:14px}
-.sheet .stepper button{
-  width:44px;height:36px;border:1px solid var(--border);border-radius:8px;
-  background:none;color:var(--bar-text);font-size:16px;cursor:pointer;font-family:inherit;
+.sheet-head::before{
+  content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;
+  margin-left:-19px;border-radius:2px;background:var(--border);
 }
-.sheet .stepper .val{flex:1;text-align:center;font-size:15px}
-.sheet .swatch{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;flex:none}
-.sheet .swatch.on{border-color:var(--accent)}
-.sw-light{background:#f7f2e8}.sw-eye{background:#d3e4cf}.sw-dark{background:#2a2a2a}
+.sheet-title{font-size:16px;font-weight:600}
+.sheet-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.sheet-close{
+  position:absolute;right:10px;top:12px;width:34px;height:34px;border-radius:9px;
+  font-size:20px;color:var(--muted);display:flex;align-items:center;justify-content:center;
+}
+.sheet-close:active{background:var(--hover)}
 
-/* 目录内搜索 */
-#drawer .search{display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--hover);border-radius:8px;padding:7px 10px}
-#search-input{flex:1;min-width:0;border:none;background:none;outline:none;color:var(--bar-text);font-size:14px;font-family:inherit;user-select:text;-webkit-user-select:text}
-#search-input::placeholder{color:var(--muted)}
-#search-clear{border:none;background:none;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:0 2px;display:none}
-#search-clear.show{display:block}
-.sr-head{padding:12px 18px 6px;font-size:12px;color:var(--muted)}
-.sr-item{padding:10px 18px;cursor:pointer}
-.sr-item:hover{background:var(--hover)}
-.sr-item .c{font-size:12.5px;color:var(--accent);margin-bottom:3px}
-.sr-item .s2{font-size:13.5px;color:var(--bar-text);line-height:1.65;word-break:break-all}
-.content mark, .sr-item mark{background:#f0c33c;color:inherit;border-radius:2px;padding:0 1px}
-html[data-theme="dark"] .content mark, html[data-theme="dark"] .sr-item mark{background:#8a6d1a}
-
-/* ============ 听书 ============ */
-.sheet .tin{
-  width:100%;padding:9px 12px;font-size:14px;font-family:inherit;
-  border:1px solid var(--border);border-radius:8px;background:none;color:var(--bar-text);
-  outline:none;user-select:text;-webkit-user-select:text;
+/* ---- 目录 ---- */
+.search{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;margin:10px 16px 8px;
+  padding:0 12px;background:var(--hover);border-radius:999px;height:38px;
 }
-.sheet .tin:focus{border-color:var(--accent)}
-.sheet .opts .tin{flex:1;min-width:0}
-.tts-cur{background:rgba(224,93,78,.13);border-radius:6px}
-html[data-theme="dark"] .tts-cur{background:rgba(224,93,78,.24)}
-#tts-bar{
-  position:fixed;left:50%;transform:translateX(-50%);
-  bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;
-  display:none;align-items:center;gap:4px;
-  background:var(--bar-bg);color:var(--bar-text);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  border:1px solid var(--border);border-radius:28px;
-  padding:6px 10px;box-shadow:0 4px 18px rgba(0,0,0,.18);
-  max-width:calc(100vw - 24px);
+.search input{
+  flex:1 1 auto;min-width:0;border:0;outline:0;background:none;
+  color:var(--text);font-size:14px;font-family:var(--font-sans);
 }
-#tts-bar.show{display:flex}
-#tts-bar button{
-  border:none;background:none;color:var(--bar-text);cursor:pointer;
-  width:36px;height:36px;border-radius:50%;font-size:15px;font-family:inherit;
-  display:grid;place-items:center;flex:none;
+.search input::placeholder{color:var(--muted)}
+#cat-clear{
+  flex:0 0 auto;width:22px;height:22px;border-radius:50%;font-size:15px;
+  color:var(--muted);display:none;
 }
-#tts-bar button:hover{background:var(--hover)}
-#tts-bar #tts-speedbtn{width:auto;padding:0 10px;border-radius:16px;font-size:12.5px}
-#tts-status{font-size:12px;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cat-clear.show{display:block}
+#cat-list{
+  flex:1 1 auto;min-height:0;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:8px;
+}
+.cat-row{
+  display:flex;align-items:baseline;gap:12px;
+  padding:13px 18px;border-bottom:1px solid var(--border);cursor:pointer;
+}
+.cat-row:active{background:var(--hover)}
+.cat-main{flex:1 1 auto;min-width:0}
+.cat-line{display:flex;align-items:baseline;gap:12px}
+.cat-no{flex:0 0 auto;min-width:4.2em;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cat-name{flex:1 1 auto;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-count{flex:0 0 auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cat-snippet{
+  margin-top:5px;font-size:12.5px;line-height:1.6;color:var(--muted);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.cat-row.cur{background:var(--hover)}
+.cat-row.cur .cat-no,.cat-row.cur .cat-name{color:var(--accent);font-weight:600}
+.cat-empty{padding:36px 18px;text-align:center;color:var(--muted);font-size:14px}
+mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 
-/* ============ 评论 ============ */
-#cm-sheet{height:76vh;display:flex;flex-direction:column}
-#cm-sheet .row{margin-bottom:12px}
-#cm-wrap{flex:1;min-height:0;overflow-y:auto}
-#cm-tip{font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:10px}
-#bottombar button .ic svg{vertical-align:-3px}
+/* ---- 设置 ---- */
+#settings .sheet-body{padding:6px 18px 18px;overflow-y:auto}
+.set-row{padding:14px 0;border-bottom:1px solid var(--border)}
+.set-row:last-child{border-bottom:0}
+.set-label{font-size:13px;color:var(--muted);margin-bottom:10px}
+.sw-groups{display:flex;gap:22px;flex-wrap:wrap}
+.sw-group{display:flex;align-items:center;gap:10px}
+.sw-group .glabel{font-size:12px;color:var(--muted);margin-right:2px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.sw i{
+  display:block;width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--border);box-shadow:inset 0 0 0 1px rgba(128,128,128,.18);
+}
+.sw.on i{outline:2px solid var(--accent);outline-offset:2px}
+.sw.on{color:var(--text)}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:42px;height:36px;border-radius:9px;background:var(--hover);font-size:15px;font-weight:600}
+.stepper button:active{opacity:.7}
+.stepper .val{flex:1 1 auto;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.opts{display:flex;gap:10px}
+.opt{
+  flex:1 1 0;padding:10px 0;border-radius:10px;background:var(--hover);
+  font-size:15px;border:1.5px solid transparent;
+}
+.opt.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.opt[data-font="sans"]{font-family:var(--font-sans)}
+.opt[data-font="serif"]{font-family:var(--font-serif)}
+.cache-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cache-text{font-size:13px;color:var(--text);line-height:1.6}
+.cache-text small{display:block;font-size:11.5px;color:var(--muted)}
+.mini-btn{
+  flex:0 0 auto;padding:8px 14px;border-radius:9px;background:var(--hover);
+  font-size:13px;color:var(--accent);font-weight:500;
+}
+.mini-btn:active{opacity:.7}
 
-/* ============ 提示 ============ */
+/* ================================================================
+ * 杂项
+ * ============================================================== */
 #toast{
-  position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:50;
-  background:rgba(0,0,0,.72);color:#fff;font-size:13.5px;
-  padding:9px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .25s;
-  white-space:nowrap;
+  position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));
+  transform:translate(-50%,12px);z-index:60;
+  background:rgba(0,0,0,.82);color:#fff;padding:9px 18px;border-radius:999px;
+  font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  max-width:84vw;text-align:center;
 }
-#toast.show{opacity:1}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 #loading{
-  position:fixed;inset:0;display:grid;place-items:center;z-index:40;
-  color:var(--muted);font-size:14px;pointer-events:none;
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  background:var(--bg);color:var(--muted);font-size:14px;
+  padding:24px;text-align:center;line-height:1.8;
 }
+#loading.done{display:none}
+#loading b{display:block;font-size:16px;color:var(--text);margin-bottom:6px}
+#loading code{font-family:ui-monospace,Menlo,Consolas,monospace}
 </style>
 </head>
-<body class="font-serif mode-paged">
+<body>
 
 <div id="stage">
-  <!-- 翻页模式：双层页面 -->
-  <div id="page-area">
-    <div id="page-under" class="page content zoom"></div>
-    <div id="page-over" class="page content"></div>
+  <!-- 底层：翻页后露出的那一页 -->
+  <div id="under" class="page"><div class="page-inner" id="under-inner"></div></div>
+  <div id="shade"></div>
+  <!-- 正在翻动的那一页（正面 / 背面） -->
+  <div id="leaf">
+    <div class="face front page"><div class="page-inner" id="leaf-front"></div></div>
+    <div class="face back page"><div class="page-inner" id="leaf-back"></div></div>
   </div>
-  <!-- 分页测量容器 -->
-  <div id="measurer" class="content"></div>
-  <!-- 滚动模式 -->
-  <div id="scroll-area">
-    <div id="scroll-content" class="content"></div>
-  </div>
-
-  <div id="page-foot">
-    <span id="foot-chap"></span>
-    <span id="foot-page"></span>
-  </div>
-
-  <!-- 点击/手势层 -->
-  <div id="tap-layer">
-    <div class="zone side" id="zone-prev"></div>
-    <div class="zone mid" id="zone-mid"></div>
-    <div class="zone side" id="zone-next"></div>
-  </div>
-
-  <!-- 顶栏 -->
-  <header id="topbar" class="bar hidden">
-    <div class="back" id="btn-back">‹</div>
-    <div class="book">心火长明</div>
-    <div class="chap" id="topbar-chap"></div>
-  </header>
-
-  <!-- 底栏 -->
-  <footer id="bottombar" class="bar hidden">
-    <button id="btn-catalog"><span class="ic">☰</span>目录</button>
-    <button id="btn-comments"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 11.5c0 4.14-4.03 7.5-9 7.5-1.12 0-2.21-.17-3.23-.49L4 20l1.35-3.94C4.12 14.85 3 13.28 3 11.5 3 7.36 7.03 4 12 4s9 3.36 9 7.5z"/></svg></span>评论</button>
-    <button id="btn-tts"><span class="ic">♪</span>听书</button>
-    <button id="btn-theme"><span class="ic">☾</span><span id="theme-label">夜间</span></button>
-    <button id="btn-settings"><span class="ic">Aa</span>设置</button>
-  </footer>
+  <!-- 测量层：分页时用，不可见 -->
+  <div id="measurer" class="page" aria-hidden="true"><div class="page-inner" id="measurer-inner"></div></div>
+  <div id="foot"><span id="foot-chap"></span><span id="foot-page"></span></div>
+  <div id="tap-layer"></div>
 </div>
 
-<!-- 目录 -->
-<aside id="drawer">
-  <div class="head">
-    <div class="t">心火长明</div>
-    <div class="s" id="drawer-sub">青空归处 · 共 <span id="chap-count"></span> 章</div>
-    <div class="search">
-      <input id="search-input" type="search" placeholder="搜索书内内容" autocomplete="off">
-      <button id="search-clear" aria-label="清除">×</button>
-    </div>
-  </div>
-  <div class="list" id="catalog"></div>
-</aside>
+<!-- 顶栏：退出键 + 书名 -->
+<header id="topbar" class="bar hidden">
+  <button id="btn-exit" aria-label="退出到扉页">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <div id="topbar-title">青空归处</div>
+</header>
 
-<!-- 设置面板 -->
-<div id="sheet" class="sheet">
-  <div class="row">
-    <div class="label">字体</div>
-    <div class="opts">
-      <button class="opt font-sans-demo" data-font="sans">黑体</button>
-      <button class="opt font-serif-demo" data-font="serif">宋体</button>
+<!-- 底栏：整书进度条 + 三个按钮 -->
+<footer id="bottombar" class="bar hidden">
+  <div class="prog">
+    <div class="prog-top">
+      <span id="prog-chap"></span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div id="track">
+      <div class="rail"></div>
+      <div class="fill" id="track-fill"></div>
+      <div class="thumb" id="track-thumb"></div>
+      <div id="bubble"><div class="b-no"></div><div class="b-name"></div></div>
     </div>
   </div>
-  <div class="row">
-    <div class="label">字号</div>
-    <div class="stepper">
-      <button id="fs-minus">A−</button>
-      <div class="val"><span id="fs-val">18</span> px</div>
-      <button id="fs-plus">A＋</button>
-    </div>
+  <div class="btns">
+    <button class="btn" id="btn-catalog">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>目录</span>
+    </button>
+    <button class="btn" id="btn-night">
+      <svg viewBox="0 0 24 24" id="ico-night"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg>
+      <span id="night-label">夜间</span>
+    </button>
+    <button class="btn" id="btn-settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>设置</span>
+    </button>
   </div>
-  <div class="row">
-    <div class="label">行距</div>
-    <div class="opts">
-      <button class="opt" data-lh="1.6">紧凑</button>
-      <button class="opt" data-lh="1.9">标准</button>
-      <button class="opt" data-lh="2.3">宽松</button>
-    </div>
-  </div>
-  <div class="row">
-    <div class="label">背景</div>
-    <div class="opts" style="justify-content:flex-start">
-      <div class="swatch sw-light" data-theme-opt="light" title="白天"></div>
-      <div class="swatch sw-eye" data-theme-opt="eye" title="护眼"></div>
-      <div class="swatch sw-dark" data-theme-opt="dark" title="夜间"></div>
-    </div>
-  </div>
-  <div class="row">
-    <div class="label">翻页方式</div>
-    <div class="opts">
-      <button class="opt" data-mode="paged">仿真翻页</button>
-      <button class="opt" data-mode="scroll">上下滚动</button>
-    </div>
-  </div>
-</div>
+</footer>
 
 <div id="mask"></div>
+
+<!-- 目录（底部弹出） -->
+<section id="catalog" class="sheet" aria-label="目录">
+  <div class="sheet-head">
+    <div class="sheet-title">目录</div>
+    <div class="sheet-sub" id="cat-sub"></div>
+    <button class="sheet-close" data-close aria-label="关闭">×</button>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--muted);flex:0 0 auto"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="cat-search" type="search" placeholder="搜索章节名或正文内容" autocomplete="off">
+    <button id="cat-clear" aria-label="清除">×</button>
+  </div>
+  <div id="cat-list"></div>
+</section>
+
+<!-- 设置（底部弹出） -->
+<section id="settings" class="sheet" aria-label="设置">
+  <div class="sheet-head">
+    <div class="sheet-title">设置</div>
+    <button class="sheet-close" data-close aria-label="关闭">×</button>
+  </div>
+  <div class="sheet-body">
+    <div class="set-row">
+      <div class="set-label">背景</div>
+      <div class="sw-groups">
+        <div class="sw-group">
+          <span class="glabel">日间</span>
+          <button class="sw" data-mode="day" data-bg="white"><i style="background:#ffffff"></i><span>纯白</span></button>
+          <button class="sw" data-mode="day" data-bg="paper"><i style="background:#f6f0e1"></i><span>宣纸</span></button>
+          <button class="sw" data-mode="day" data-bg="green"><i style="background:#d5e8d0"></i><span>护眼</span></button>
+        </div>
+        <div class="sw-group">
+          <span class="glabel">夜间</span>
+          <button class="sw" data-mode="night" data-bg="n1"><i style="background:#1c1c1d"></i><span>浅黑</span></button>
+          <button class="sw" data-mode="night" data-bg="n2"><i style="background:#121213"></i><span>中黑</span></button>
+          <button class="sw" data-mode="night" data-bg="n3"><i style="background:#000000"></i><span>纯黑</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="set-label">字号</div>
+      <div class="stepper">
+        <button id="fs-minus">A−</button>
+        <div class="val"><span id="fs-val">18</span> px</div>
+        <button id="fs-plus">A+</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="set-label">字体</div>
+      <div class="opts">
+        <button class="opt" data-font="sans">黑体 Noto Sans SC</button>
+        <button class="opt" data-font="serif">宋体 Noto Serif SC</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <div class="set-label">本地缓存</div>
+      <div class="cache-line">
+        <div class="cache-text" id="cache-text">—</div>
+        <button class="mini-btn" id="btn-recache">重新下载</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div id="toast"></div>
-<div id="loading">加载中…</div>
-
-<!-- 评论面板 -->
-<div id="cm-sheet" class="sheet">
-  <div class="row">
-    <div class="opts">
-      <button class="opt on" data-cm-scope="chapter">本章评论</button>
-      <button class="opt" data-cm-scope="book">全书书评</button>
-    </div>
-  </div>
-  <div id="cm-wrap">
-    <div id="cm-tip">评论由 giscus 提供，保存在本仓库的 GitHub Discussions，需登录 GitHub 账号</div>
-    <div id="giscus-box"></div>
-  </div>
-</div>
-
-<!-- 听书悬浮播放条 -->
-<div id="tts-bar">
-  <button id="tts-prev" title="上一段">«</button>
-  <button id="tts-play" title="播放/暂停">▶</button>
-  <button id="tts-next" title="下一段">»</button>
-  <button id="tts-speedbtn" title="语速">1x</button>
-  <span id="tts-status"></span>
-  <button id="tts-stop" title="停止">✕</button>
-</div>
-
-<!-- 听书设置面板 -->
-<div id="tts-sheet" class="sheet">
-  <div class="row">
-    <div class="label">接口类型</div>
-    <div class="opts">
-      <button class="opt" data-tts-type="mimo">MiMo v2.5</button>
-      <button class="opt" data-tts-type="openai">OpenAI 兼容</button>
-    </div>
-  </div>
-  <div class="row">
-    <div class="label">API 地址</div>
-    <input class="tin" id="tts-endpoint" type="text" spellcheck="false" autocomplete="off">
-  </div>
-  <div class="row">
-    <div class="label">API Key</div>
-    <input class="tin" id="tts-key" type="password" placeholder="仅保存在本机浏览器" spellcheck="false" autocomplete="off">
-  </div>
-  <div class="row">
-    <div class="label">模型 / 音色</div>
-    <div class="opts">
-      <input class="tin" id="tts-model" type="text" spellcheck="false" autocomplete="off">
-      <input class="tin" id="tts-voice" type="text" list="tts-voices" spellcheck="false" autocomplete="off">
-    </div>
-    <datalist id="tts-voices"></datalist>
-  </div>
-  <div class="row" id="tts-style-row">
-    <div class="label">朗读风格（可选，MiMo 专用，如「用温柔舒缓的声音朗读」）</div>
-    <input class="tin" id="tts-style" type="text" spellcheck="false" autocomplete="off">
-  </div>
-  <div class="row">
-    <div class="label">语速</div>
-    <div class="opts">
-      <button class="opt" data-speed="0.75">0.75x</button>
-      <button class="opt" data-speed="1">1x</button>
-      <button class="opt" data-speed="1.25">1.25x</button>
-      <button class="opt" data-speed="1.5">1.5x</button>
-      <button class="opt" data-speed="2">2x</button>
-    </div>
-  </div>
-  <div class="row">
-    <button class="opt on" id="tts-start" style="padding:12px 0">▶ 从当前位置开始听书</button>
-  </div>
-  <div class="label" style="text-align:center;margin-bottom:0">配置仅保存在本机浏览器（localStorage），不会上传到任何服务器</div>
-</div>
+<div id="loading"><div><b>青空归处</b>正在加载…</div></div>
 
 <script>
 /* ================================================================
- * 书与章节配置
- * - series / volume：系列名与部名（换部只改 volume）
- * - 章节列表启动时自动从 GitHub 仓库「心火长明/」目录读取，无需手动维护；
- *   读取失败时退回 FALLBACK_CHAPTERS 备用清单。
+ * 《青空归处》阅读器
+ *
+ * 章节清单：GitHub Contents API 列举目录（带 sha，用于判断章节有没有改过）
+ *           → 本地缓存清单兜底；实在不行再退到可选的 index.json
+ * 章节正文：进入后静默缓存全部章节到 Cache API，之后离线可读、可全文搜索
+ * 章节号 / 章节名：来自文件名（0000_落地过猛.md → 第1章 落地过猛）
+ * 字数：来自本地缓存的正文
  * ============================================================== */
-const GITHUB = {
-  owner: 'Kirarineko',
-  repo: 'AzureHomebound',
-};
+
+/* ================= 书籍信息（改这里即可） ================= */
 const BOOK = {
-  series: '青空归处',   // 系列名（总书名）
-  volume: '心火长明',   // 部名（第一部），之后出续部时改这里即可
-  dir: '心火长明',
-  chapters: null,       // 启动时填充 [{file, url}]
+  title: '青空归处',
+  author: '见星如晤',
+  cover: 'cover.webp',                 // 固定文件名，3:4，放在站点根目录
+  dir: '心火长明',                     // 章节目录（相对站点根目录）
+  repo: { owner: 'Kirarineko', repo: 'Azurehearth' },        // 章节清单来源（GitHub 仓库）
+  index: 'index.json',                 // 可选兜底：API 不可用时用它
+  intro: `二十年前，第一批跨越者公开身份，与人类社会开始共存。 有人视他们为异类，也有人将他们奉为英雄。
+十七岁的浅紫只是一个想成为跨越着的普通少女，直到某天她在后山失足坠崖，被一只神秘猫娘捡回了家。
+从此，浅紫的生活彻底拐进了一条意料之外的轨道
+“你有没有感觉……时代要变了喵？”
+山顶晚风中，茉璃望着远方天际线漫不经心说出的这句话，让浅紫思索了很久。从清原林间的异动，到山脉与深海下的古老回响……，平静的世界即将迎来翻天覆地的剧变。
+前方是未知的危险，是变异的野兽，是可能改变整个世界的秘密。
+但那又怎样？
+“我们猫娘就是可以为所欲为喵。”
+“……我是狐娘。”
+“差不多喵。”
+(c)2026 某不科学の星璃✨Sama
+依据知识共享 署名-非商业性使用-相同方式共享4.0国际(CC BY-NC-SA4.0)授权。
+本作品按“原样”提供，不附带任何明示或暗示的担保。版权所有者对因使用本作品而产生的任何索赔、损害或其他责任概不负责。`
 };
-// 备用清单（仅当 GitHub API 不可用时使用）
-const FALLBACK_CHAPTERS = [
-  '0_落地过猛.md','1_从捡到小狐娘开始.md','2_不速之客.md','3_休养.md',
-  '4_再遇.md','5_跟踪.md','6_冒险家狐狐.md','7_冒险家猫猫.md',
-  '8_要更新了.md','9_卸下伪装.md','10_白虹城.md','11_全副武装.md',
-  '12_启航！.md'
-];
+
+/* 有阅读记录时是否直接回到上次位置；改成 false 则每次都从扉页进 */
+const RESUME_DIRECTLY = true;
+
+/* 清单多久重新向 GitHub 核对一次（毫秒） */
+const LIST_TTL = 10 * 60 * 1000;
 
 /* ================= 状态 ================= */
-const LS_KEY = 'xinhuo-reader-v1';
+const LS_KEY = 'xinhuo-reader-v2';
+const LIST_KEY = 'xinhuo-list-v1';
+const CH_CACHE = 'xinhuo-chapters-v1';
+
 const state = Object.assign({
-  chapter: 0,      // 当前章节索引
-  ratio: 0,        // 章节内进度 0~1
-  mode: 'paged',   // paged | scroll
-  theme: 'light',  // light | eye | dark
-  font: 'serif',   // sans | serif
+  chapter: 0,          // 章节下标（派生值）
+  path: '',            // 当前章节的 path（真正的记录，换了章节列表也不会跑偏）
+  page: 0,             // 章内页码
+  mode: 'day',         // day | night
+  bgDay: 'white',      // white | paper | green
+  bgNight: 'n2',       // n1 | n2 | n3
+  font: 'serif',       // sans | serif
   fontSize: 18,
-  lineHeight: 1.9,
+  hasProgress: false
 }, loadState());
 
-let pages = [];        // 当前章节的分页结果（HTML 字符串数组）
+let chapters = [];              // [{fileNo, no, name, path, url, dir, sha, size, alt, count, known, cached}]
+let weights = [];               // 整书进度加权
+let totalWeight = 0;
+let pages = [];                 // 当前章节的分页结果
 let curPage = 0;
-let animating = false; // 翻页动画进行中
-let blocksCache = {};  // 章节解析缓存
-let pageCache = {};    // 分页结果缓存：layoutKey -> pages
+let currentHtml = '';
+let onCover = true;
+let animating = false;
+let listSource = '';            // 'api' | 'cache' | 'index.json'
+const chapterData = new Map();  // path -> {blocks, count}
+const pageCache = new Map();
 
 function loadState(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }catch(e){ return {}; } }
-function saveState(){
-  state.ratio = currentRatio();
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function loadListCache(){ try{ return JSON.parse(localStorage.getItem(LIST_KEY)) || null; }catch(e){ return null; } }
+function saveListCache(items){
+  try{ localStorage.setItem(LIST_KEY, JSON.stringify({ts: Date.now(), items})); }catch(e){}
 }
 
 /* ================= 工具 ================= */
 const $ = s => document.querySelector(s);
+const elUnder = $('#under-inner'), elLeaf = $('#leaf');
+const elFront = $('#leaf-front'), elBack = $('#leaf-back');
+const elMeas = $('#measurer-inner'), elShade = $('#shade');
+
 function escapeHtml(s){
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
-function chapterFile(i){ return BOOK.chapters[i].file; }
-function chapterTitle(i){
-  return chapterFile(i).replace(/\.md$/,'').replace(/^\d+_/,'');
+function encodePath(p){
+  return p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+}
+function reduceMotion(){
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 let toastTimer = null;
 function toast(msg){
   const t = $('#toast');
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>t.classList.remove('show'), 1600);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function chapterNo(i){ const c = chapters[i]; return c ? '第' + c.no + '章' : ''; }
+function chapterLabel(i){
+  const c = chapters[i];
+  return c ? '第' + c.no + '章 ' + c.name : '';
+}
+function chapterTitle(i){
+  const c = chapters[i];
+  return c ? (c.name || ('第' + c.no + '章')) : '';
+}
+function formatCount(n){
+  n = Math.round(n);
+  return n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, '') + '万' : String(n);
+}
+function formatBytes(n){
+  if(n < 1024) return n + ' B';
+  if(n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';
+  return (n / 1024 / 1024).toFixed(1) + ' MB';
+}
+function setCurrent(idx){
+  state.chapter = idx;
+  state.path = chapters[idx] ? chapters[idx].path : '';
 }
 
-/* ================= 章节加载与解析 ================= */
-async function loadBlocks(idx){
-  if(blocksCache[idx]) return blocksCache[idx];
-  const entry = BOOK.chapters[idx];
-  // 优先用 GitHub raw 直链（跨域可用），否则退回同源相对路径
-  const res = await fetch(entry.url || (encodeURIComponent(BOOK.dir) + '/' + encodeURIComponent(entry.file)));
-  if(!res.ok) throw new Error('HTTP ' + res.status);
-  let text = await res.text();
-  // 去除修订批注（HTML 注释）
-  text = text.replace(/<!--[\s\S]*?-->/g, '');
-  const blocks = [];
-  for(const raw of text.split(/\n{2,}|\r\n{2,}/)){
-    const block = raw.trim();
-    if(!block) continue;
-    if(block.startsWith('# '))       blocks.push({t:'h1', x:block.slice(2).trim()});
-    else if(block.startsWith('## ')) blocks.push({t:'h2', x:block.slice(3).trim()});
-    else {
-      for(const line of block.split(/\r?\n/)){
-        const l = line.trim();
-        if(l) blocks.push({t:'p', x:l});
-      }
+/* ================= 章节清单 =================
+ * 1) GitHub Contents API：一次请求拿到目录里所有 .md 的 name / path / sha / size
+ * 2) 本地缓存的上次清单（离线、限流时用）
+ * 3) 可选的 index.json（格式见 INDEX_JSON.md，现在只是兜底）
+ * 章节号与章节名都从文件名解析：0000_落地过猛.md → 第1章 落地过猛
+ * ============================================================== */
+async function fetchListing(){
+  const url = 'https://api.github.com/repos/' + BOOK.repo.owner + '/' + BOOK.repo.repo +
+              '/contents/' + encodeURIComponent(BOOK.dir);
+  const res = await fetch(url);
+  if(!res.ok){
+    throw new Error('GitHub API 返回 HTTP ' + res.status +
+      (res.status === 403 ? '（匿名访问每小时限 60 次，稍后再试）' : ''));
+  }
+  const data = await res.json();
+  if(!Array.isArray(data)) throw new Error('GitHub API 返回的格式不对');
+  return data
+    .filter(it => it && it.type === 'file' && /\.md$/i.test(it.name))
+    .map(it => ({name: it.name, path: it.path, sha: it.sha || '', size: it.size || 0, alt: it.download_url || ''}));
+}
+
+async function fetchIndexJson(){
+  const res = await fetch(BOOK.index, {cache:'no-cache'});
+  if(!res.ok) throw new Error(BOOK.index + ' 返回 HTTP ' + res.status);
+  const text = (await res.text()).replace(/^\uFEFF/, '').trim();
+  const data = JSON.parse(text);
+  if(!Array.isArray(data)) throw new Error(BOOK.index + ' 的顶层必须是数组');
+  return data
+    .filter(it => it && typeof it.path === 'string' && it.path.trim())
+    .map(it => {
+      const path = it.path.trim().replace(/^\.\//, '');
+      return {name: path.split('/').pop(), path: path, sha:'', size:0, alt:''};
+    });
+}
+
+function buildChapters(items){
+  const list = [];
+  for(const it of items){
+    const m = /^(\d+)_(.+)\.md$/i.exec(it.name);
+    if(!m) continue;                        // 不是 NNNN_章节名.md 的文件跳过
+    const fileNo = parseInt(m[1], 10);
+    const path = it.path;
+    list.push({
+      fileNo: fileNo,
+      no: fileNo + 1,                       // 0000_xxx.md 是第一章
+      name: m[2],
+      path: path,
+      url: encodePath(path),
+      dir: path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '',
+      sha: it.sha || '',
+      size: it.size || 0,
+      alt: it.alt || '',
+      count: 0,
+      known: false,
+      cached: false
+    });
+  }
+  list.sort((a, b)=> a.fileNo - b.fileNo);
+  return list;
+}
+
+/* 用一份清单替换现有章节表，尽量保住已经算好的字数 / 缓存状态 */
+function applyListing(items, source){
+  const fresh = buildChapters(items);
+  if(!fresh.length) throw new Error('目录 ' + BOOK.dir + ' 里没有找到 NNNN_章节名.md 形式的章节');
+  const old = new Map(chapters.map(c=>[c.path, c]));
+  for(const c of fresh){
+    const o = old.get(c.path);
+    if(o && o.sha === c.sha){
+      c.count = o.count; c.known = o.known; c.cached = o.cached;
+    }else if(o && o.sha !== c.sha){
+      chapterData.delete(c.path);           // 内容改过了：丢掉内存里的旧解析结果
     }
   }
-  blocksCache[idx] = blocks;
+  chapters = fresh;
+  listSource = source;
+  recalcWeights();
+}
+
+/* ================= 正文缓存（Cache API） ================= */
+let chCachePromise = null;
+function chCache(){
+  if(!('caches' in window)) return null;    // 非安全上下文（http 局域网）没有 Cache API
+  if(!chCachePromise) chCachePromise = caches.open(CH_CACHE).catch(()=>null);
+  return chCachePromise;
+}
+async function cacheGet(path){
+  const c = await chCache();
+  if(!c) return null;
+  const hit = await c.match(new URL(encodePath(path), location.href).href);
+  if(!hit) return null;
+  return {text: await hit.text(), sha: hit.headers.get('X-SHA') || ''};
+}
+async function cachePut(path, text, sha){
+  const c = await chCache();
+  if(!c) return;
+  await c.put(new URL(encodePath(path), location.href).href,
+    new Response(text, {headers:{'Content-Type':'text/markdown; charset=utf-8', 'X-SHA': sha || ''}}));
+}
+
+async function fetchText(ch){
+  try{
+    const res = await fetch(ch.url);
+    if(res.ok) return await res.text();
+    throw new Error('HTTP ' + res.status);
+  }catch(e){
+    if(ch.alt){                              // 相对路径拿不到（比如不在 GitHub Pages 上）就用 raw 链接
+      const res = await fetch(ch.alt);
+      if(res.ok) return await res.text();
+    }
+    throw e;
+  }
+}
+
+/* 取一章：内存 → 本地缓存 → 网络。缓存里记录的 sha 与清单不一致就重新下载 */
+async function getChapter(idx){
+  const ch = chapters[idx];
+  if(chapterData.has(ch.path)) return chapterData.get(ch.path);
+
+  let text = null, sha = '';
+  const hit = await cacheGet(ch.path);
+  if(hit && (!ch.sha || hit.sha === ch.sha)){ text = hit.text; sha = hit.sha; }
+  if(text === null){
+    text = await fetchText(ch);
+    sha = ch.sha;
+    await cachePut(ch.path, text, sha);
+  }
+  ch.cached = true;
+
+  const blocks = parseMarkdown(text);
+  const count = countWords(text);
+  if(!ch.known){
+    ch.count = count; ch.known = true;
+    recalcWeights();
+  }
+  const data = {blocks, count};
+  chapterData.set(ch.path, data);
+  return data;
+}
+
+/* 字数：去掉标题行、HTML 注释、转义反斜杠，再去掉所有空白后的字符数 */
+function countWords(text){
+  let body = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const lines = body.split('\n');
+  if(lines.length && /^#{1,6}\s/.test(lines[0].trim())) body = lines.slice(1).join('\n');
+  body = body.replace(/<!--[\s\S]*?-->/g, '')
+             .replace(/\\[\\`*_{}\[\]()#+\-.!~>|]/g, '');
+  return body.replace(/\s+/g, '').length;
+}
+
+function recalcWeights(){
+  let sum = 0, n = 0;
+  for(const c of chapters){ if(c.known && c.count > 0){ sum += c.count; n++; } }
+  const avg = n ? Math.round(sum / n) : 2500;
+  weights = chapters.map(c=> c.known && c.count > 0 ? c.count : Math.max(1, avg));
+  totalWeight = weights.reduce((a, b)=>a + b, 0);
+}
+
+/* ================= 静默缓存全部章节 ================= */
+const cacheQueue = [];
+let cacheActive = 0;
+function queueCacheAll(fromIdx){
+  cacheQueue.length = 0;
+  const order = [];
+  for(let i = fromIdx + 1; i < chapters.length; i++) order.push(i);
+  for(let i = 0; i <= fromIdx; i++) order.push(i);
+  // 紧邻的两章排最前，翻页时最可能马上用到
+  const head = order.splice(0, 2);
+  order.unshift(...head);
+  cacheQueue.push(...order);
+  pumpCache();
+}
+function pumpCache(){
+  while(cacheActive < 3 && cacheQueue.length){
+    const idx = cacheQueue.shift();
+    if(idx >= chapters.length) continue;
+    cacheActive++;
+    getChapter(idx)
+      .then(()=>{ refreshAfterCache(); })
+      .catch(()=>{})
+      .finally(()=>{ cacheActive--; pumpCache(); });
+  }
+}
+function refreshAfterCache(){
+  updateCacheStatus();
+  if(onCover) updateCoverMeta();
+  if(!onCover && $('#catalog').classList.contains('on') && !$('#cat-search').value.trim()){
+    buildCatalog();
+  }
+  if(uiVisible) setProgressUI(bookProgress());
+}
+function updateCoverMeta(){
+  const meta = chapters.length
+    ? '共 ' + chapters.length + ' 章 · ' + formatCount(totalWeight) + '字'
+    : '';
+  document.querySelectorAll('.cover-meta').forEach(el=>{ el.textContent = meta; });
+}
+function cacheStatus(){
+  let done = 0, bytes = 0;
+  for(const c of chapters){ if(c.cached){ done++; bytes += c.size || c.count || 0; } }
+  return {done, total: chapters.length, bytes};
+}
+function updateCacheStatus(){
+  const s = cacheStatus();
+  const el = $('#cache-text');
+  if(!el) return;
+  const listLabel = listSource === 'api' ? 'GitHub' : (listSource === 'index.json' ? 'index.json' : '本地缓存');
+  el.innerHTML = '已缓存 ' + s.done + ' / ' + s.total + ' 章 · 约 ' + formatBytes(s.bytes) +
+    '<small>章节清单来源：' + listLabel + '（每 10 分钟自动核对一次）</small>';
+}
+async function redownloadAll(){
+  const c = await chCache();
+  if(c){
+    const keys = await c.keys();
+    await Promise.all(keys.map(k=>c.delete(k)));
+  }
+  chapterData.clear();
+  pageCache.clear();
+  for(const ch of chapters){ ch.cached = false; ch.known = false; ch.count = 0; }
+  recalcWeights();
+  updateCacheStatus();
+  toast('已清空本地章节缓存，正在重新下载');
+  queueCacheAll(state.chapter);
+}
+
+/* 清单重新核对：sha 变了的章节会被 getChapter 自动重新下载 */
+async function revalidateListing(force){
+  const cached = loadListCache();
+  if(!force && cached && Date.now() - (cached.ts || 0) < LIST_TTL) return false;
+  try{
+    const items = await fetchListing();
+    saveListCache(items);
+    applyListing(items, 'api');
+    refreshAfterCache();
+    if(!onCover) relayoutSoon();
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+/* ================= Markdown 解析 =================
+ * 支持：# ~ ###### 标题、段落、> 引用、--- 分割线、- / 1. 列表、``` 代码块、
+ *       ![图](src)、[链接](url)、**加粗**、*斜体*、`行内代码`、
+ *       反斜杠转义（\* \_ \[ ... 渲染成字面字符）
+ * 标题名直接采用：markdown 里的 # 标题原样渲染，不做改写或重新编号。
+ * ============================================================== */
+const RE_HEAD  = /^(#{1,6})\s+(.*)$/;
+const RE_HR    = /^(\*{3,}|-{3,}|_{3,})$/;
+const RE_QUOTE = /^>\s?/;
+const RE_UL    = /^[-*+]\s+/;
+const RE_OL    = /^\d+[.)]\s+/;
+const RE_FENCE = /^```/;
+const RE_ESC   = /\\([\\`*_{}\[\]()#+\-.!~>|])/g;
+
+function isBlockStart(line){
+  const t = line.trim();
+  if(!t) return true;
+  return RE_HEAD.test(t) || RE_HR.test(t) || RE_QUOTE.test(t) ||
+         RE_UL.test(t) || RE_OL.test(t) || RE_FENCE.test(t);
+}
+
+function parseMarkdown(text){
+  // 去 BOM、去 HTML 注释（批注不是正文）、统一换行
+  text = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+                     .replace(/<!--[\s\S]*?-->/g, '');
+  const lines = text.split('\n');
+  const blocks = [];
+  let i = 0;
+  while(i < lines.length){
+    const t = lines[i].trim();
+    if(!t){ i++; continue; }
+
+    if(RE_FENCE.test(t)){
+      const buf = []; i++;
+      while(i < lines.length && !RE_FENCE.test(lines[i].trim())){ buf.push(lines[i]); i++; }
+      i++;
+      blocks.push({t:'code', x:buf.join('\n')});
+      continue;
+    }
+    const m = RE_HEAD.exec(t);
+    if(m){ blocks.push({t:'h' + m[1].length, x:m[2].trim()}); i++; continue; }
+    if(RE_HR.test(t)){ blocks.push({t:'hr', x:''}); i++; continue; }
+
+    if(RE_QUOTE.test(t)){
+      const buf = [];
+      while(i < lines.length && RE_QUOTE.test(lines[i].trim())){
+        buf.push(lines[i].trim().replace(RE_QUOTE, '')); i++;
+      }
+      blocks.push({t:'quote', x:buf.join('\n').trim()});
+      continue;
+    }
+    if(RE_UL.test(t) || RE_OL.test(t)){
+      const ordered = RE_OL.test(t);
+      const items = [];
+      while(i < lines.length){
+        const tt = lines[i].trim();
+        if(ordered ? !RE_OL.test(tt) : !RE_UL.test(tt)) break;
+        items.push(tt.replace(ordered ? RE_OL : RE_UL, '')); i++;
+      }
+      blocks.push({t: ordered ? 'ol' : 'ul', x:'', items:items});
+      continue;
+    }
+
+    // 段落：连续的非空行合并成一段
+    const buf = [];
+    while(i < lines.length && !isBlockStart(lines[i])){ buf.push(lines[i].trim()); i++; }
+    const raw = buf.join('\n');
+    blocks.push({t:'p', x:raw, plain: !/[*`\[!~\\]/.test(raw)});
+  }
   return blocks;
 }
 
-function renderBlocks(blocks){
-  return blocks.map(b=>{
-    if(b.t==='h1') return '<h1>'+escapeHtml(b.x)+'</h1>';
-    if(b.t==='h2') return '<h2>'+escapeHtml(b.x)+'</h2>';
-    return '<p>'+escapeHtml(b.x)+'</p>';
-  }).join('');
-}
-function blockHtml(b){
-  if(b.t==='h1') return '<h1>'+escapeHtml(b.x)+'</h1>';
-  if(b.t==='h2') return '<h2>'+escapeHtml(b.x)+'</h2>';
-  return '<p>'+escapeHtml(b.x)+'</p>';
+function resolveAsset(dir, src){
+  if(/^(https?:|data:|\/)/i.test(src)) return src;
+  return encodePath(dir + src);
 }
 
-/* ================= 手动分页 =================
- * 逐块放入不可见的测量容器，高度超出页面高度即换页。
- * 每页是独立的真实 DOM，杜绝多列分页的边缘漏字问题。
+function inlineMd(s, dir){
+  // 1) 反斜杠转义 → 占位符（后面的标记规则就碰不到它们了）
+  const esc = [];
+  s = String(s).replace(RE_ESC, (m, c)=>{ esc.push(c); return '\u0001' + (esc.length - 1) + '\u0001'; });
+  // 2) HTML 转义
+  s = escapeHtml(s);
+  // 3) 行内代码先摘出来
+  const codes = [];
+  s = s.replace(/`([^`\n]+)`/g, (m, c)=>{ codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  // 4) 图片 / 链接 / 加粗 / 斜体
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, src)=>
+    '<img src="' + resolveAsset(dir, src) + '" alt="' + alt + '">');
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, href)=>
+    '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + txt + '</a>');
+  s = s.replace(/\*\*([^*\s](?:[^*]*[^*\s])?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*\s](?:[^*]*?[^*\s])?)\*(?!\*)/g, (m, pre, body)=> pre + '<em>' + body + '</em>');
+  // 5) 还原代码与转义
+  s = s.replace(/\u0000(\d+)\u0000/g, (m, n)=>'<code>' + codes[+n] + '</code>');
+  s = s.replace(/\u0001(\d+)\u0001/g, (m, n)=>escapeHtml(esc[+n]));
+  return s;
+}
+
+function makeNode(b, dir){
+  let tag = b.t;
+  if(b.t === 'quote') tag = 'blockquote';
+  else if(b.t === 'code') tag = 'pre';
+  const node = document.createElement(tag);
+  if(b.t === 'hr') return node;
+  if(b.t === 'code'){ node.innerHTML = '<code>' + escapeHtml(b.x) + '</code>'; return node; }
+  if(b.t === 'p'){
+    // 纯文本段落用 textContent（方便按字数切页），带行内标记的用 innerHTML
+    if(b.plain) node.textContent = b.x; else node.innerHTML = inlineMd(b.x, dir);
+    return node;
+  }
+  if(b.t === 'quote'){
+    node.innerHTML = b.x.split('\n').filter(l=>l.trim())
+                      .map(l=>'<p>' + inlineMd(l, dir) + '</p>').join('');
+    return node;
+  }
+  if(b.t === 'ul' || b.t === 'ol'){
+    node.innerHTML = b.items.map(x=>'<li>' + inlineMd(x, dir) + '</li>').join('');
+    return node;
+  }
+  node.innerHTML = inlineMd(b.x, dir);   // 标题
+  return node;
+}
+function isImageBlock(b){ return b.t === 'p' && /^!\[/.test(b.x.trim()); }
+
+/* 扫描一段文字里的行内标记：强调 / 加粗 / 代码可以内部切开（两边各自补标记），
+ * 链接、图片、转义对不能切开 */
+function scanTokens(raw){
+  const toks = [];
+  const n = raw.length;
+  let i = 0;
+  while(i < n){
+    const c = raw[i];
+    if(c === '\\' && i + 1 < n){ toks.push({type:'esc', s:i, e:i + 2}); i += 2; continue; }
+    if(c === '`'){
+      const j = raw.indexOf('`', i + 1);
+      if(j > i){
+        toks.push({type:'code', s:i, e:j + 1, open:'`', close:'`', innerS:i + 1, innerE:j});
+        i = j + 1; continue;
+      }
+      i++; continue;
+    }
+    if(c === '[' || (c === '!' && raw[i + 1] === '[')){
+      const lb = raw.indexOf('[', i);
+      const rb = lb >= 0 ? raw.indexOf(']', lb + 1) : -1;
+      const rp = rb >= 0 ? raw.indexOf(')', rb + 1) : -1;
+      if(rb > 0 && rp > 0){ toks.push({type:'link', s:i, e:rp + 1}); i = rp + 1; continue; }
+      i++; continue;
+    }
+    if(c === '*'){
+      const tok = raw[i + 1] === '*' ? '**' : '*';
+      const j = raw.indexOf(tok, i + tok.length);
+      if(j > i){
+        const inner = raw.slice(i + tok.length, j);
+        if(inner && !/^\s|\s$/.test(inner) && !inner.includes('*')){
+          toks.push({type: tok === '**' ? 'strong' : 'em', s:i, e:j + tok.length,
+                     open:tok, close:tok, innerS:i + tok.length, innerE:j});
+          i = j + tok.length; continue;
+        }
+      }
+      i++; continue;
+    }
+    i++;
+  }
+  return toks;
+}
+
+/* 在位置 k 切开，返回 {head, tail}，两边各自渲染后拼起来与原文一致；不能切时返回 null */
+function splitRaw(raw, toks, k){
+  for(const t of toks){
+    if(k <= t.s || k >= t.e) continue;          // 在标记之外
+    if(t.type === 'esc' || t.type === 'link') return null;
+    if(k > t.innerS && k < t.innerE){
+      const inner = raw.slice(t.innerS, t.innerE);
+      const m = k - t.innerS;
+      return {
+        head: raw.slice(0, t.s) + t.open + inner.slice(0, m) + t.close,
+        tail: t.open + inner.slice(m) + t.close + raw.slice(t.e)
+      };
+    }
+    return k <= t.innerS
+      ? {head: raw.slice(0, t.s), tail: raw.slice(t.s)}
+      : {head: raw.slice(0, t.e), tail: raw.slice(t.e)};
+  }
+  return {head: raw.slice(0, k), tail: raw.slice(k)};
+}
+function hasVisibleText(s){ return /[^\s*`\[\]()!~>\\]/.test(s); }
+
+/* ================= 分页 =================
+ * 逐块放进测量层；放不下时把段落按字数二分切开，剩余部分去下一页，
+ * 避免整段被推走留下大片空白。切点做了避头尾处理。
  * ============================================================== */
+const PUNCT_CLOSE = '，。、；：？！）】》」』”’…—·%';
+const PUNCT_OPEN  = '（【《「『“‘';
+
 function layoutKey(idx){
-  return [idx, state.font, state.fontSize, state.lineHeight,
-          $('#page-over').clientWidth, $('#page-over').clientHeight].join('|');
+  const ch = chapters[idx];
+  return [ch ? ch.path + '@' + ch.sha : idx, state.font, state.fontSize,
+          elMeas.clientWidth, elMeas.clientHeight].join('|');
 }
 
-function paginate(idx, blocks){
+function paginate(idx, blocks, dir){
   const key = layoutKey(idx);
-  if(pageCache[key]) return pageCache[key];
+  if(pageCache.has(key)) return pageCache.get(key);
 
-  const meas = $('#measurer');
-  const H = $('#page-over').clientHeight;
-  meas.style.width = $('#page-over').clientWidth + 'px';
-  meas.style.fontSize = state.fontSize + 'px';
-  meas.style.lineHeight = state.lineHeight;
-  meas.style.fontFamily = getComputedStyle($('#page-over')).fontFamily;
-  meas.innerHTML = '';
-
+  const H = elMeas.clientHeight;
+  elMeas.innerHTML = '';
   const holder = document.createElement('div');
-  holder.style.display = 'flow-root'; // 防止子元素 margin 坍缩影响测量
-  meas.appendChild(holder);
+  holder.style.display = 'flow-root';   // 防止子元素 margin 坍缩影响测量
+  elMeas.appendChild(holder);
 
-  const result = [];
-  let curHtml = [];
-  let curStart = 0;
-  for(let bi=0; bi<blocks.length; bi++){
-    const b = blocks[bi];
-    const node = document.createElement(b.t);
-    node.textContent = b.x;
-    holder.appendChild(node);
-    if(holder.offsetHeight > H && holder.children.length > 1){
-      // 超出：该块移到下一页
-      holder.removeChild(node);
-      result.push({html: curHtml.join(''), start: curStart});
-      holder.innerHTML = '';
+  const out = [];
+  let cur = [];
+  const flush = ()=>{ out.push({parts:cur}); cur = []; holder.innerHTML = ''; };
+
+  for(const b of blocks){
+    let pending = b;
+    let guard = 0;
+    while(pending && guard++ < 400){
+      const node = makeNode(pending, dir);
       holder.appendChild(node);
-      curStart = bi;
-      curHtml = [blockHtml(b)];
-    }else{
-      curHtml.push(blockHtml(b));
+      if(holder.offsetHeight <= H){
+        cur.push({html: node.outerHTML, heading: /^h[1-6]$/.test(pending.t)});
+        pending = null;
+        continue;
+      }
+      const splittable = pending.t === 'p' && pending.x.length > 1 && !isImageBlock(pending);
+      if(!splittable){
+        if(holder.children.length > 1){
+          holder.removeChild(node);            // 整块挪到下一页
+          flush();
+          continue;
+        }
+        cur.push({html: node.outerHTML, heading:false});  // 单块就超过一页：强行放下
+        pending = null;
+        continue;
+      }
+      // 二分查找能放下的最大切点
+      const text = pending.x;
+      const plain = pending.plain;
+      const toks = plain ? null : scanTokens(text);
+      let lo = 1, hi = text.length - 1, best = 0;
+      while(lo <= hi){
+        const mid = (lo + hi) >> 1;
+        if(plain){
+          node.textContent = text.slice(0, mid);
+        }else{
+          const part = splitRaw(text, toks, mid);
+          if(!part){ hi = mid - 1; continue; }      // 这个位置不能切
+          node.innerHTML = inlineMd(part.head, dir);
+        }
+        if(holder.offsetHeight <= H){ best = mid; lo = mid + 1; }
+        else hi = mid - 1;
+      }
+      if(best === 0){
+        if(holder.children.length > 1){ holder.removeChild(node); flush(); continue; }
+        best = 1;                              // 空页都放不下：至少推进一个字，防止死循环
+      }
+      // 定切点：避头尾（下一页不以收尾标点开头，本页不以起始标点结尾）、
+      // 切点必须合法、且前半段要有可见文字
+      let part = null, k = best;
+      while(k >= 1){
+        part = plain ? {head: text.slice(0, k), tail: text.slice(k)} : splitRaw(text, toks, k);
+        if(!part){ k--; continue; }
+        const nextChar = text[k], prevChar = text[k - 1];
+        if(nextChar && PUNCT_CLOSE.includes(nextChar)){ k--; continue; }
+        if(prevChar && PUNCT_OPEN.includes(prevChar)){ k--; continue; }
+        if(!hasVisibleText(part.head)){ k--; continue; }
+        break;
+      }
+      if(k < 1 || !part){
+        // 找不到能用的切点：整块挪到下一页；空页也放不下就强行放下
+        if(holder.children.length > 1){ holder.removeChild(node); flush(); continue; }
+        cur.push({html: node.outerHTML, heading:false});
+        pending = null;
+        continue;
+      }
+      if(plain) node.textContent = part.head;
+      else node.innerHTML = inlineMd(part.head, dir);
+      cur.push({html: node.outerHTML, heading:false});
+      flush();
+      pending = {t:'p', x: part.tail, plain: plain};
     }
   }
-  if(curHtml.length) result.push({html: curHtml.join(''), start: curStart});
-  if(!result.length) result.push({html:'', start:0});
+  if(cur.length) flush();
+  if(!out.length) out.push({parts:[]});
 
-  meas.innerHTML = '';
-  // 缓存控制：最多保留 20 组分页结果
-  const keys = Object.keys(pageCache);
-  if(keys.length > 20) delete pageCache[keys[0]];
-  pageCache[key] = result;
+  // 标题不单独留在页尾
+  for(let i = 0; i < out.length - 1; i++){
+    const parts = out[i].parts;
+    if(parts.length > 1 && parts[parts.length-1].heading){
+      out[i+1].parts.unshift(parts.pop());
+    }
+  }
+
+  const result = out.map(p=>p.parts.map(x=>x.html).join(''));
+  elMeas.innerHTML = '';
+  if(pageCache.size > 24) pageCache.delete(pageCache.keys().next().value);
+  pageCache.set(key, result);
   return result;
 }
 
-/* ================= 翻页动画 =================
- * 上一页滑走；下一页缩小 + 模糊垫在底下，
- * 上一页完全离开后再放大回原值并变清晰。
+/* ================= 翻书动画 =================
+ * dir > 0：当前页以左侧为书脊向左翻走，露出下一页
+ * dir < 0：目标页从左侧翻回来，盖住当前页
  * ============================================================== */
-function slideTurn(targetHtml, dir){
+function flipTo(targetHtml, dir){
   return new Promise(resolve=>{
-    const over = $('#page-over'), under = $('#page-under');
+    if(animating){ resolve(); return; }
+    if(reduceMotion()){
+      elUnder.innerHTML = targetHtml;
+      currentHtml = targetHtml;
+      resolve();
+      return;
+    }
     animating = true;
+    elLeaf.style.transition = 'none';
+    if(dir > 0){
+      elUnder.innerHTML = targetHtml;      // 底下露出目标页
+      elFront.innerHTML = currentHtml;     // 翻走的是当前页
+      elBack.innerHTML = '';
+      elLeaf.style.transform = 'rotateY(0deg)';
+    }else{
+      elFront.innerHTML = targetHtml;      // 翻回来的是目标页（正反两面都是它）
+      elBack.innerHTML = targetHtml;
+      elLeaf.style.transform = 'rotateY(-180deg)';
+    }
+    elLeaf.classList.add('on');
+    elShade.classList.remove('go'); void elShade.offsetWidth; elShade.classList.add('go');
+    void elLeaf.offsetWidth;               // 强制重排，让起始角度生效
 
-    under.innerHTML = targetHtml;
-    under.style.transition = 'none';
-    under.classList.add('zoom');
-    over.style.transition = 'none';
-    over.style.transform = 'translateX(0)';
-    over.classList.add(dir > 0 ? 'sliding-next' : 'sliding-prev');
-    void over.offsetHeight; // 强制重排，确保初始状态生效
+    elLeaf.style.transition = 'transform .56s cubic-bezier(.42,.02,.2,1)';
+    elLeaf.style.transform = dir > 0 ? 'rotateY(-180deg)' : 'rotateY(0deg)';
 
-    // 第一阶段：当前页滑出屏幕
-    over.style.transition = 'transform .32s cubic-bezier(.25,.6,.3,1)';
-    over.style.transform = 'translateX(' + (dir > 0 ? '-103%' : '103%') + ')';
-
-    const onOver = e=>{
-      if(e.propertyName !== 'transform') return;
-      over.removeEventListener('transitionend', onOver);
-      // 第二阶段：底层页面放大回 1 并恢复清晰
-      under.style.transition = 'transform .26s ease, filter .26s ease, opacity .26s ease';
-      under.classList.remove('zoom');
-
-      const onUnder = e=>{
-        if(e.propertyName !== 'transform') return;
-        under.removeEventListener('transitionend', onUnder);
-        // 归位：顶层变为当前页，底层清空待命
-        over.style.transition = 'none';
-        over.style.transform = 'translateX(0)';
-        over.classList.remove('sliding-next','sliding-prev');
-        over.innerHTML = targetHtml;
-        under.style.transition = 'none';
-        under.innerHTML = '';
-        under.classList.add('zoom');
-        animating = false;
-        resolve();
-      };
-      under.addEventListener('transitionend', onUnder);
+    let done = false;
+    const finish = ()=>{
+      if(done) return;
+      done = true;
+      elLeaf.removeEventListener('transitionend', onEnd);
+      elLeaf.style.transition = 'none';
+      elLeaf.style.transform = 'rotateY(0deg)';
+      elLeaf.classList.remove('on');
+      elFront.innerHTML = '';
+      elBack.innerHTML = '';
+      elUnder.innerHTML = targetHtml;
+      currentHtml = targetHtml;
+      animating = false;
+      layoutCoverImages();
+      resolve();
     };
-    over.addEventListener('transitionend', onOver);
+    const onEnd = e=>{ if(e.propertyName === 'transform') finish(); };
+    elLeaf.addEventListener('transitionend', onEnd);
+    setTimeout(finish, 760);               // 兜底：transitionend 丢了也能收尾
   });
 }
 
-/* ================= 章节显示与翻页 ================= */
-function pageFromRatio(r){
-  return Math.max(0, Math.min(pages.length-1, Math.round((r||0) * Math.max(0, pages.length-1))));
-}
-function currentRatio(){
-  if(state.mode === 'paged'){
-    return pages.length > 1 ? curPage / (pages.length-1) : 0;
-  }
-  const area = $('#scroll-area');
-  const max = area.scrollHeight - area.clientHeight;
-  return max > 0 ? area.scrollTop / max : 0;
-}
-
-function updateChrome(){
-  const title = chapterTitle(state.chapter);
-  $('#topbar-chap').textContent = title;
-  $('#foot-chap').textContent = title;
-  $('#foot-page').textContent = (curPage+1) + ' / ' + Math.max(1, pages.length);
-  document.title = title + ' · ' + BOOK.series + '：' + BOOK.volume;
-  markCatalogCurrent();
-  cmRefresh(); // 评论面板打开时翻章，评论区跟着换章
-}
-
-async function showChapter(idx, ratio){
-  idx = Math.max(0, Math.min(BOOK.chapters.length-1, idx));
-  state.chapter = idx;
-  $('#loading').style.display = 'grid';
-  try{
-    const blocks = await loadBlocks(idx);
-    $('#scroll-content').innerHTML = renderBlocks(blocks);
-    if(state.mode === 'paged'){
-      pages = paginate(idx, blocks);
-      curPage = pageFromRatio(ratio);
-      $('#page-over').innerHTML = pages[curPage].html || '';
-      $('#page-under').innerHTML = '';
-      $('#scroll-area').scrollTop = 0;
-    }else{
-      pages = [];
-      curPage = 0;
-      requestAnimationFrame(()=>{
-        const area = $('#scroll-area');
-        const max = area.scrollHeight - area.clientHeight;
-        area.scrollTop = max > 0 ? (ratio||0) * max : 0;
-      });
+/* 封面按 3:4 塞进可用区域（不用百分比高度，flex 容器里不可靠） */
+function layoutCoverImages(){
+  document.querySelectorAll('.cover-img-wrap').forEach(wrap=>{
+    const h = wrap.clientHeight, w = wrap.clientWidth;
+    if(!h || !w) return;
+    let ih = h, iw = ih * 0.75;
+    if(iw > w){ iw = w; ih = iw / 0.75; }
+    const box = wrap.classList.contains('no-img')
+      ? wrap.querySelector('.cover-fallback')
+      : wrap.querySelector('.cover-img');
+    if(box){
+      box.style.width = Math.round(iw) + 'px';
+      box.style.height = Math.round(ih) + 'px';
     }
+  });
+}
+
+/* ================= 扉页 ================= */
+function coverHtml(){
+  const meta = chapters.length
+    ? '共 ' + chapters.length + ' 章 · ' + formatCount(totalWeight) + '字'
+    : '';
+  let cta = '<div class="cover-cta">开始阅读</div>';
+  if(state.hasProgress){
+    const label = chapterLabel(Math.max(0, Math.min(chapters.length - 1, state.chapter | 0)));
+    cta = '<div class="cover-cta">继续阅读<small>' + escapeHtml(label) + '</small></div>';
+  }
+  return '' +
+    '<div class="cover">' +
+      '<div class="cover-img-wrap">' +
+        '<img class="cover-img" src="' + escapeHtml(BOOK.cover) + '" alt="封面" ' +
+             'onload="layoutCoverImages()" onerror="this.parentNode.classList.add(\'no-img\');layoutCoverImages()">' +
+        '<div class="cover-fallback">' + escapeHtml(BOOK.title) + '</div>' +
+      '</div>' +
+      '<div class="cover-title">' + escapeHtml(BOOK.title) + '</div>' +
+      '<div class="cover-author">' + escapeHtml(BOOK.author) + ' 著</div>' +
+      '<div class="cover-intro">' + escapeHtml(BOOK.intro).replace(/\n/g, '<br>') + '</div>' +
+      '<div class="cover-meta">' + escapeHtml(meta) + '</div>' +
+      cta +
+    '</div>';
+}
+
+async function showCover(){
+  if(animating || onCover || !chapters.length) return;
+  hideUI();
+  await flipTo(coverHtml(), -1);
+  onCover = true;
+  $('#foot').style.visibility = 'hidden';
+  document.title = BOOK.title;
+}
+
+async function enterReader(){
+  if(animating || !chapters.length) return;
+  hideUI();
+  const idx = Math.max(0, Math.min(chapters.length - 1, state.chapter | 0));
+  try{
+    const data = await getChapter(idx);
+    pages = paginate(idx, data.blocks, chapters[idx].dir);
+    curPage = Math.max(0, Math.min(pages.length - 1, state.page | 0));
+    const html = pages[curPage] || '';
+    const wasCover = onCover;
+    onCover = false;
+    await flipTo(html, wasCover ? 1 : -1);
+    $('#foot').style.visibility = 'visible';
+    setCurrent(idx);
+    state.page = curPage;
+    state.hasProgress = true;
     updateChrome();
-    $('#loading').style.display = 'none';
     saveState();
+    queueCacheAll(idx);
   }catch(e){
-    $('#loading').textContent = '章节加载失败：' + e.message;
+    onCover = true;
+    toast('章节加载失败：' + e.message);
   }
 }
 
-/* 带动画翻到指定章节指定页 */
+/* ================= 翻页 ================= */
 async function turnTo(chap, page, dir){
   if(animating) return;
-  animating = true;
+  chap = Math.max(0, Math.min(chapters.length - 1, chap));
   try{
-    let targetPages;
-    if(chap === state.chapter){
-      targetPages = pages;
-    }else{
-      const blocks = await loadBlocks(chap);
-      targetPages = paginate(chap, blocks);
-      $('#scroll-content').innerHTML = renderBlocks(blocks);
+    let targetPages = pages;
+    if(chap !== state.chapter || !pages.length){
+      const data = await getChapter(chap);
+      targetPages = paginate(chap, data.blocks, chapters[chap].dir);
     }
-    page = Math.max(0, Math.min(targetPages.length-1, page));
-    const html = (targetPages[page] && targetPages[page].html) || '';
-    animating = false; // slideTurn 内部自行管理
-    await slideTurn(html, dir);
-    state.chapter = chap;
+    page = Math.max(0, Math.min(targetPages.length - 1, page));
+    const html = targetPages[page] || '';
+    hideUI();
+    await flipTo(html, dir);
+    setCurrent(chap);
+    state.page = page;
+    state.hasProgress = true;
     pages = targetPages;
     curPage = page;
     updateChrome();
@@ -726,956 +1367,557 @@ async function turnTo(chap, page, dir){
 }
 
 function nextPage(){
-  if(animating) return;
-  if(curPage < pages.length-1) turnTo(state.chapter, curPage+1, 1);
-  else if(state.chapter < BOOK.chapters.length-1) turnTo(state.chapter+1, 0, 1);
+  if(animating || onCover) return;
+  if(curPage < pages.length - 1) turnTo(state.chapter, curPage + 1, 1);
+  else if(state.chapter < chapters.length - 1) turnTo(state.chapter + 1, 0, 1);
   else toast('已经是最后一章了');
 }
 function prevPage(){
-  if(animating) return;
-  if(curPage > 0) turnTo(state.chapter, curPage-1, -1);
-  else if(state.chapter > 0){
-    // 上一章末页：页数要先分页才知道，用极大值交由 turnTo 收敛
-    turnTo(state.chapter-1, 1e9, -1);
-  } else toast('已经是第一章了');
+  if(animating || onCover) return;
+  if(curPage > 0) turnTo(state.chapter, curPage - 1, -1);
+  else if(state.chapter > 0) turnTo(state.chapter - 1, 1e9, -1);   // 上一页 = 上一章最后一页
+  else toast('已经是第一章了');
 }
 
-/* 字号/行距/字体/尺寸变化后重新分页，保持阅读位置 */
-async function relayout(){
-  if(state.mode !== 'paged') return;
-  const r = currentRatio();
-  try{
-    const blocks = await loadBlocks(state.chapter);
-    pages = paginate(state.chapter, blocks);
-    curPage = pageFromRatio(r);
-    $('#page-over').innerHTML = pages[curPage].html || '';
-    $('#foot-page').textContent = (curPage+1) + ' / ' + Math.max(1, pages.length);
-    saveState();
-  }catch(e){/* 忽略 */}
+/* ================= 界面刷新 ================= */
+function bookProgress(){
+  if(!chapters.length || !pages.length) return 0;
+  let before = 0;
+  for(let i = 0; i < state.chapter; i++) before += weights[i];
+  const inChap = pages.length > 1 ? curPage / (pages.length - 1) : 0;
+  return totalWeight > 0 ? (before + weights[state.chapter] * inChap) / totalWeight : 0;
 }
 
-/* ================= 界面开关 ================= */
+function updateChrome(){
+  $('#foot-chap').textContent = chapterTitle(state.chapter);
+  $('#foot-page').textContent = (curPage + 1) + ' / ' + Math.max(1, pages.length);
+  document.title = chapterTitle(state.chapter) + ' · ' + BOOK.title;
+  setProgressUI(bookProgress());
+  markCatalogCurrent();
+}
+
+function setProgressUI(r){
+  r = Math.max(0, Math.min(1, r));
+  $('#track-fill').style.width = (r * 100) + '%';
+  $('#track-thumb').style.left = (r * 100) + '%';
+  $('#prog-pct').textContent = (r * 100).toFixed(1) + '%';
+  $('#prog-chap').textContent = chapterLabel(state.chapter);
+}
+
+/* 整书进度比例 -> 章节下标 + 章内比例 */
+function locate(r){
+  if(!chapters.length) return {idx:0, frac:0};
+  const target = Math.max(0, Math.min(1, r)) * totalWeight;
+  let acc = 0;
+  for(let i = 0; i < chapters.length; i++){
+    const w = weights[i];
+    if(target < acc + w || i === chapters.length - 1){
+      return {idx:i, frac: w > 0 ? Math.min(1, Math.max(0, (target - acc) / w)) : 0};
+    }
+    acc += w;
+  }
+  return {idx:chapters.length - 1, frac:1};
+}
+
+/* ================= 顶栏 / 底栏 ================= */
 let uiVisible = false;
 function showUI(){
+  if(onCover) return;
   uiVisible = true;
   $('#topbar').classList.remove('hidden');
   $('#bottombar').classList.remove('hidden');
+  setProgressUI(bookProgress());
+  updateCacheStatus();
 }
 function hideUI(){
+  if(!uiVisible) return;
   uiVisible = false;
   $('#topbar').classList.add('hidden');
   $('#bottombar').classList.add('hidden');
-  closePanels();
 }
 function toggleUI(){ uiVisible ? hideUI() : showUI(); }
-function closePanels(){
-  $('#drawer').classList.remove('show');
-  document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('show'));
-  $('#mask').classList.remove('show');
-}
-function openDrawer(){
-  document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('show'));
-  $('#drawer').classList.add('show');
-  $('#mask').classList.add('show');
-  const cur = $('#catalog .item.cur');
-  if(cur) cur.scrollIntoView({block:'center'});
-}
-function openSheet(){
-  $('#drawer').classList.remove('show');
-  $('#sheet').classList.add('show');
-  $('#mask').classList.add('show');
-}
 
-/* ================= 设置应用 ================= */
-function applySettings(){
-  document.documentElement.dataset.theme = state.theme;
-  document.body.classList.toggle('mode-scroll', state.mode === 'scroll');
-  document.body.classList.toggle('mode-paged', state.mode === 'paged');
-  document.body.classList.toggle('font-sans', state.font === 'sans');
-  document.body.classList.toggle('font-serif', state.font === 'serif');
-  for(const el of document.querySelectorAll('.content')){
-    el.style.fontSize = state.fontSize + 'px';
-    el.style.lineHeight = state.lineHeight;
-  }
-  const themeMap = {light:'夜间', eye:'白天', dark:'护眼'};
-  const iconMap = {light:'☾', eye:'☀', dark:'☘'};
-  $('#theme-label').textContent = themeMap[state.theme];
-  $('#btn-theme .ic').textContent = iconMap[state.theme];
-  $('#fs-val').textContent = state.fontSize;
-  document.querySelectorAll('.sheet [data-font]').forEach(b=>b.classList.toggle('on', b.dataset.font === state.font));
-  document.querySelectorAll('.sheet [data-lh]').forEach(b=>b.classList.toggle('on', Math.abs(parseFloat(b.dataset.lh) - state.lineHeight) < 0.01));
-  document.querySelectorAll('.sheet [data-theme-opt]').forEach(b=>b.classList.toggle('on', b.dataset.themeOpt === state.theme));
-  document.querySelectorAll('.sheet [data-mode]').forEach(b=>b.classList.toggle('on', b.dataset.mode === state.mode));
-  if(cm.injected) cmRefresh(); // 主题切换时同步评论区配色
-  // 状态栏主题色跟随
-  const tc = {light:'#f7f2e8', eye:'#d3e4cf', dark:'#161616'}[state.theme];
-  if(tc) $('#meta-theme-color').setAttribute('content', tc);
-}
+/* ================= 进度条拖动 ================= */
+let dragging = false, dragRatio = 0;
 
-function switchMode(mode){
-  if(mode === state.mode) return;
-  const r = currentRatio();
-  state.mode = mode;
-  applySettings();
-  showChapter(state.chapter, r);
+function ratioFromClientX(x){
+  const rect = $('#track').getBoundingClientRect();
+  return rect.width > 0 ? Math.max(0, Math.min(1, (x - rect.left) / rect.width)) : 0;
 }
-
-/* ================= 目录 ================= */
-function buildCatalog(){
-  $('#topbar .book').textContent = BOOK.series + '：' + BOOK.volume;
-  $('#drawer .head .t').textContent = BOOK.volume;   // 目录标题 = 部名
-  $('#drawer-sub').textContent = BOOK.series + ' · 共 ' + BOOK.chapters.length + ' 章';
-  renderCatalogItems();
+function dragTo(x){
+  dragRatio = ratioFromClientX(x);
+  $('#track-fill').style.width = (dragRatio * 100) + '%';
+  $('#track-thumb').style.left = (dragRatio * 100) + '%';
+  const {idx} = locate(dragRatio);
+  const c = chapters[idx];
+  const bubble = $('#bubble');
+  bubble.querySelector('.b-no').textContent = chapterNo(idx);
+  bubble.querySelector('.b-name').textContent = c.name;
+  bubble.classList.add('show');
+  const trackW = $('#track').clientWidth, bw = bubble.offsetWidth;
+  bubble.style.left = Math.max(bw / 2, Math.min(trackW - bw / 2, dragRatio * trackW)) + 'px';
+  $('#prog-chap').textContent = chapterLabel(idx);
+  $('#prog-pct').textContent = (dragRatio * 100).toFixed(1) + '%';
 }
-function renderCatalogItems(){
-  const box = $('#catalog');
-  box.innerHTML = '';
-  BOOK.chapters.forEach((_, i)=>{
-    const div = document.createElement('div');
-    div.className = 'item';
-    div.textContent = String(i+1).padStart(2,'0') + '  ' + chapterTitle(i);
-    div.addEventListener('click', ()=>{
-      closePanels(); hideUI();
-      showChapter(i, 0);
-    });
-    box.appendChild(div);
-  });
-  markCatalogCurrent();
-}
-function markCatalogCurrent(){
-  document.querySelectorAll('#catalog .item').forEach((el,i)=>{
-    el.classList.toggle('cur', i === state.chapter);
-  });
-}
-
-/* ================= 书内搜索 ================= */
-function markQuery(rawText, q){
-  const esc = escapeHtml(rawText);
-  if(!q) return esc;
-  const escQ = escapeHtml(q);
-  if(!escQ) return esc;
-  const re = new RegExp(escQ.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
-  return esc.replace(re, m => '<mark>' + m + '</mark>');
-}
-function highlightBlock(b, q){
-  const inner = markQuery(b.x, q);
-  if(b.t==='h1') return '<h1>'+inner+'</h1>';
-  if(b.t==='h2') return '<h2>'+inner+'</h2>';
-  return '<p>'+inner+'</p>';
-}
-
-let searchSeq = 0;
-async function doSearch(q){
-  const seq = ++searchSeq;
-  const box = $('#catalog');
-  box.innerHTML = '<div class="sr-head">搜索中…</div>';
-  const groups = [];
-  let total = 0;
-  const ql = q.toLowerCase();
-  for(let ci=0; ci<BOOK.chapters.length; ci++){
-    let blocks;
-    try{ blocks = await loadBlocks(ci); }catch(e){ continue; }
-    if(seq !== searchSeq) return; // 已有更新的搜索
-    const items = [];
-    for(let bi=0; bi<blocks.length; bi++){
-      const text = blocks[bi].x;
-      const pos = text.toLowerCase().indexOf(ql);
-      if(pos >= 0){
-        const from = Math.max(0, pos-12);
-        const to = Math.min(text.length, pos + q.length + 18);
-        const snip = (from>0?'…':'') + text.slice(from, to) + (to<text.length?'…':'');
-        items.push({block: bi, html: markQuery(snip, q)});
-        total++;
-        if(total >= 300) break;
-      }
-    }
-    if(items.length) groups.push({chap: ci, items});
-    if(total >= 300) break;
-  }
-  if(seq !== searchSeq) return;
-  renderSearchResults(groups, total, q);
-}
-
-function renderSearchResults(groups, total, q){
-  const box = $('#catalog');
-  box.innerHTML = '';
-  const head = document.createElement('div');
-  head.className = 'sr-head';
-  head.textContent = total
-    ? ('共 ' + total + ' 处结果' + (total>=300 ? '（仅显示前 300）' : ''))
-    : ('没有找到「' + q + '」');
-  box.appendChild(head);
-  for(const g of groups){
-    for(const it of g.items){
-      const div = document.createElement('div');
-      div.className = 'sr-item';
-      div.innerHTML = '<div class="c">' + String(g.chap+1).padStart(2,'0') + ' ' + escapeHtml(chapterTitle(g.chap)) +
-                      '</div><div class="s2">' + it.html + '</div>';
-      div.addEventListener('click', ()=> jumpToBlock(g.chap, it.block, q));
-      box.appendChild(div);
-    }
-  }
-}
-
-/* 跳转到指定章节的指定段落，并高亮关键词 */
-async function jumpToBlock(chapIdx, blockIdx, q){
-  closePanels(); hideUI();
-  $('#search-input').blur();
+async function dragEnd(){
+  if(!dragging) return;
+  dragging = false;
+  $('#bubble').classList.remove('show');
+  const {idx, frac} = locate(dragRatio);
+  const dir = idx >= state.chapter ? 1 : -1;
   try{
-    const blocks = await loadBlocks(chapIdx);
-    if(state.mode === 'paged'){
-      const pgs = paginate(chapIdx, blocks);
-      let p = 0;
-      for(let i=0; i<pgs.length; i++){ if(pgs[i].start <= blockIdx) p = i; else break; }
-      state.chapter = chapIdx; pages = pgs; curPage = p;
-      $('#scroll-content').innerHTML = renderBlocks(blocks);
-      const end = (p+1 < pgs.length) ? pgs[p+1].start : blocks.length;
-      let html = '';
-      for(let bi=pgs[p].start; bi<end; bi++){
-        html += highlightBlock(blocks[bi], bi === blockIdx ? q : null);
-      }
-      $('#page-over').innerHTML = html;
-      $('#page-under').innerHTML = '';
-      updateChrome(); saveState();
-    }else{
-      state.chapter = chapIdx;
-      $('#scroll-content').innerHTML = renderBlocks(blocks);
-      pages = []; curPage = 0;
-      updateChrome();
-      requestAnimationFrame(()=>{
-        const el = $('#scroll-content').children[blockIdx];
-        if(el){
-          el.innerHTML = markQuery(blocks[blockIdx].x, q);
-          el.scrollIntoView({block:'center'});
-        }
-        setTimeout(saveState, 500);
-      });
-    }
-  }catch(e){ toast('跳转失败：' + e.message); }
-}
-
-const searchInput = $('#search-input');
-let searchTimer = null;
-searchInput.addEventListener('input', ()=>{
-  const q = searchInput.value.trim();
-  $('#search-clear').classList.toggle('show', !!searchInput.value);
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(()=>{
-    if(!q){ searchSeq++; renderCatalogItems(); }
-    else doSearch(q);
-  }, 300);
-});
-$('#search-clear').addEventListener('click', ()=>{
-  searchInput.value = '';
-  $('#search-clear').classList.remove('show');
-  searchSeq++;
-  renderCatalogItems();
-  searchInput.focus();
-});
-
-/* ================= 听书（TTS） =================
- * 支持两种协议：
- * - mimo  ：MiMo v2.5，POST {endpoint}（chat/completions，stream:true），
- *           整章文本放 assistant 消息一次性合成（避免句子间割裂），
- *           SSE 流式返回 choices[0].delta.audio.data（base64 PCM16 24kHz mono），
- *           Web Audio 按时间线调度实现无缝播放；章节粒度控制
- *          （整章连播，不做段落级高亮/定位，仅章节间自动跳转）
- * - openai：通用 OpenAI 兼容 POST {endpoint}（/audio/speech 形式），
- *           {model, input, voice, response_format}，返回音频二进制，逐段播放
- * 配置仅保存在 localStorage（xinhuo-tts-v1）。
- * ============================================================== */
-const TTS_LS_KEY = 'xinhuo-tts-v1';
-const TTS_PRESETS = {
-  mimo: {
-    endpoint: 'https://api.xiaomimimo.com/v1/chat/completions',
-    model: 'mimo-v2.5-tts',
-    voices: ['冰糖','茉莉','苏打','白桦','mimo_default']
-  },
-  openai: {
-    endpoint: 'https://api.openai.com/v1/audio/speech',
-    model: 'gpt-4o-mini-tts',
-    voices: ['alloy','ash','coral','echo','fable','nova','onyx','sage','shimmer']
+    const data = await getChapter(idx);
+    const tp = paginate(idx, data.blocks, chapters[idx].dir);
+    const page = Math.max(0, Math.min(tp.length - 1, Math.round(frac * (tp.length - 1))));
+    await turnTo(idx, page, dir);
+  }catch(e){
+    toast('加载失败：' + e.message);
   }
-};
-const ttsCfg = Object.assign({
-  type: 'mimo',
-  endpoint: TTS_PRESETS.mimo.endpoint,
-  apiKey: '',
-  model: TTS_PRESETS.mimo.model,
-  voice: TTS_PRESETS.mimo.voices[0],
-  speed: 1,
-  style: ''
-}, loadTtsCfg());
-
-function loadTtsCfg(){ try{ return JSON.parse(localStorage.getItem(TTS_LS_KEY)) || {}; }catch(e){ return {}; } }
-function saveTtsCfg(){ try{ localStorage.setItem(TTS_LS_KEY, JSON.stringify(ttsCfg)); }catch(e){} }
-
-const ttsAudio = new Audio();
-const tts = { active:false, playing:false, engine:'paragraph', blocks:null, blockIdx:0, token:0, cache:new Map() };
-
-function ttsErrMsg(e){
-  const m = (e && e.message) || String(e);
-  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return '网络/CORS 错误，请检查 API 地址，或确认该服务商允许网页直接调用';
-  return m;
+  setProgressUI(bookProgress());
 }
 
-/* openai 兼容协议：/audio/speech 逐段请求（mimo 协议走下方流式整章引擎） */
-async function ttsFetchAudio(text){
-  const headers = {'Content-Type':'application/json'};
-  if(ttsCfg.apiKey) headers['Authorization'] = 'Bearer ' + ttsCfg.apiKey;
-  const res = await fetch(ttsCfg.endpoint, {
-    method:'POST', headers,
-    body: JSON.stringify({model: ttsCfg.model, input: text, voice: ttsCfg.voice, response_format:'mp3'})
+function bindTrack(){
+  const track = $('#track');
+  track.addEventListener('pointerdown', e=>{
+    e.preventDefault();
+    dragging = true;
+    try{ track.setPointerCapture(e.pointerId); }catch(_){}
+    dragTo(e.clientX);
   });
-  if(!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()).slice(0,150));
-  return await res.blob();
+  track.addEventListener('pointermove', e=>{ if(dragging) dragTo(e.clientX); });
+  track.addEventListener('pointerup', dragEnd);
+  track.addEventListener('pointercancel', dragEnd);
 }
 
-/* ---------- MiMo 流式整章引擎（SSE + Web Audio） ---------- */
-const TTS_SAMPLE_RATE = 24000;
-let ttsAC = null; // AudioContext，首次点击时创建
+/* ================= 点击 / 滑动 ================= */
+function bindGestures(){
+  const layer = $('#tap-layer');
+  let sx = 0, sy = 0, tracking = false;
 
-const stm = {
-  chunks: [],        // 已接收的 Float32Array 音频块
-  samples: 0,        // 已接收采样总数
-  sources: [],       // 已调度的音源节点
-  nextTime: 0,       // 下一块音频的调度时间（AudioContext 时钟）
-  anchorSample: 0,   // 播放位置锚点：采样数
-  anchorTime: 0,     // 锚点对应的 AudioContext 时间
-  rate: 1,           // 播放倍速
-  done: false,       // 流是否结束
-  timer: null,       // 状态/结束轮询
-  controller: null   // fetch AbortController
-};
+  layer.addEventListener('pointerdown', e=>{
+    if(!e.isPrimary) return;
+    sx = e.clientX; sy = e.clientY; tracking = true;
+  });
+  window.addEventListener('pointerup', e=>{
+    if(!tracking || !e.isPrimary) return;
+    tracking = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    const adx = Math.abs(dx), ady = Math.abs(dy);
+    if(adx > 36 && adx > ady * 1.2){          // 左右滑动翻页
+      if(onCover){ if(dx < 0) enterReader(); return; }
+      dx < 0 ? nextPage() : prevPage();
+      return;
+    }
+    if(adx > 12 || ady > 12) return;           // 其它方向的拖动不算点击
+    handleTap(e.clientX);
+  });
+  window.addEventListener('pointercancel', ()=>{ tracking = false; });
 
-function pcmB64ToF32(b64){
-  const bin = atob(b64);
-  const n = bin.length >> 1;
-  const out = new Float32Array(n);
-  for(let i=0;i<n;i++){
-    let v = bin.charCodeAt(i*2) | (bin.charCodeAt(i*2+1) << 8);
-    if(v >= 32768) v -= 65536;
-    out[i] = v / 32768;
+  window.addEventListener('keydown', e=>{
+    if(anySheetOpen()){ if(e.key === 'Escape') closeSheets(); return; }
+    if(onCover){
+      if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight'){ e.preventDefault(); enterReader(); }
+      return;
+    }
+    if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); nextPage(); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); prevPage(); }
+    else if(e.key === 'Escape'){ toggleUI(); }
+  });
+}
+
+function handleTap(x){
+  if(onCover){ enterReader(); return; }
+  const w = window.innerWidth;
+  if(x < w / 3) prevPage();            // 左三分之一：上一页
+  else if(x > w * 2 / 3) nextPage();   // 右三分之一：下一页
+  else toggleUI();                     // 中间三分之一：显示 / 隐藏顶栏底栏
+}
+
+/* ================= 目录 + 搜索 ================= */
+function highlight(text, q){
+  if(!q) return escapeHtml(text);
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if(idx < 0) return escapeHtml(text);
+  return escapeHtml(text.slice(0, idx)) + '<mark>' + escapeHtml(text.slice(idx, idx + q.length)) +
+         '</mark>' + escapeHtml(text.slice(idx + q.length));
+}
+
+function plainText(blocks){
+  let out = '';
+  for(const b of blocks){
+    if(b.t === 'ul' || b.t === 'ol') out += b.items.join('\n') + '\n';
+    else if(typeof b.x === 'string' && b.x) out += b.x + '\n';
   }
   return out;
 }
 
-/* 当前播放位置（秒） */
-function stmPlayhead(){
-  if(!ttsAC) return 0;
-  return stm.anchorSample / TTS_SAMPLE_RATE +
-         Math.max(0, ttsAC.currentTime - stm.anchorTime) * stm.rate;
+function catRowHtml(i, q, snippet){
+  const c = chapters[i];
+  const noText = chapterNo(i);
+  const nameHit = q && (noText + ' ' + c.name).toLowerCase().includes(q.toLowerCase());
+  return '<div class="cat-row' + (!onCover && i === state.chapter ? ' cur' : '') + '" data-i="' + i + '">' +
+    '<div class="cat-main">' +
+      '<div class="cat-line">' +
+        '<span class="cat-no">' + escapeHtml(noText) + '</span>' +
+        '<span class="cat-name">' + highlight(c.name || '（无标题）', nameHit ? q : '') + '</span>' +
+        '<span class="cat-count">' + (c.known ? c.count + '字' : '…') + '</span>' +
+      '</div>' +
+      (snippet ? '<div class="cat-snippet">' + snippet + '</div>' : '') +
+    '</div>' +
+  '</div>';
 }
 
-/* 把一块 PCM 排到时间线上（无缝衔接） */
-function stmSchedule(f32){
-  if(!f32.length) return;
-  stm.chunks.push(f32);
-  stm.samples += f32.length;
-  const buf = ttsAC.createBuffer(1, f32.length, TTS_SAMPLE_RATE);
-  buf.getChannelData(0).set(f32);
-  const src = ttsAC.createBufferSource();
-  src.buffer = buf;
-  src.playbackRate.value = stm.rate;
-  src.connect(ttsAC.destination);
-  const t = Math.max(stm.nextTime, ttsAC.currentTime + 0.03);
-  src.start(t);
-  stm.nextTime = t + buf.duration / stm.rate;
-  stm.sources.push(src);
-  if(stm.sources.length > 64){
-    src.onended = ()=>{ const i = stm.sources.indexOf(src); if(i>=0) stm.sources.splice(i,1); };
-  }
+function buildCatalog(){
+  const list = $('#cat-list');
+  let html = '';
+  for(let i = 0; i < chapters.length; i++) html += catRowHtml(i, '', null);
+  list.innerHTML = html || '<div class="cat-empty">没有章节</div>';
+  updateCatalogSub(chapters.length);
 }
-
-/* 跳转到指定采样位置：停掉已调度音源，把 seek 点之后的缓冲重新拼接调度 */
-function stmSeek(sampleOffset){
-  for(const s of stm.sources){ try{ s.stop(); }catch(e){} }
-  stm.sources = [];
-  sampleOffset = Math.max(0, Math.min(sampleOffset, stm.samples));
-  const tail = stm.samples - sampleOffset;
-  if(tail > 0){
-    const merged = new Float32Array(tail);
-    let skip = sampleOffset, off = 0;
-    for(const c of stm.chunks){
-      if(skip >= c.length){ skip -= c.length; continue; }
-      const part = c.subarray(skip);
-      merged.set(part, off); off += part.length; skip = 0;
-    }
-    const buf = ttsAC.createBuffer(1, merged.length, TTS_SAMPLE_RATE);
-    buf.getChannelData(0).set(merged);
-    const src = ttsAC.createBufferSource();
-    src.buffer = buf;
-    src.playbackRate.value = stm.rate;
-    src.connect(ttsAC.destination);
-    const t = ttsAC.currentTime + 0.05;
-    src.start(t);
-    stm.sources.push(src);
-    stm.anchorSample = sampleOffset;
-    stm.anchorTime = t;
-    stm.nextTime = t + merged.length / TTS_SAMPLE_RATE / stm.rate;
-  }else{
-    stm.anchorSample = sampleOffset;
-    stm.anchorTime = ttsAC.currentTime;
-    stm.nextTime = ttsAC.currentTime + 0.03;
-  }
+function updateCatalogSub(n){
+  $('#cat-sub').textContent = n === chapters.length
+    ? '共 ' + chapters.length + ' 章 · ' + formatCount(totalWeight) + '字'
+    : '找到 ' + n + ' / ' + chapters.length + ' 章';
 }
-
-/* SSE 流式请求：整章一次性合成，逐块调度播放 */
-async function stmFetchChapter(text){
-  const headers = {'Content-Type':'application/json'};
-  if(ttsCfg.apiKey) headers['Authorization'] = 'Bearer ' + ttsCfg.apiKey;
-  const messages = [];
-  if(ttsCfg.style) messages.push({role:'user', content: ttsCfg.style});
-  messages.push({role:'assistant', content: text});
-  const res = await fetch(ttsCfg.endpoint, {
-    method:'POST', headers,
-    body: JSON.stringify({model: ttsCfg.model, messages, audio:{format:'pcm16', voice: ttsCfg.voice}, stream: true}),
-    signal: stm.controller.signal
+function markCatalogCurrent(){
+  $('#cat-list').querySelectorAll('.cat-row').forEach(r=>{
+    r.classList.toggle('cur', !onCover && +r.dataset.i === state.chapter);
   });
-  if(!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()).slice(0,150));
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buf = '';
-  for(;;){
-    const {done, value} = await reader.read();
-    if(done) break;
-    buf += decoder.decode(value, {stream:true});
-    let idx;
-    while((idx = buf.indexOf('\n')) >= 0){
-      const line = buf.slice(0, idx).trim();
-      buf = buf.slice(idx+1);
-      if(!line.startsWith('data:')) continue;
-      const payload = line.slice(5).trim();
-      if(payload === '[DONE]'){ stm.done = true; return; }
-      try{
-        const json = JSON.parse(payload);
-        const audio = json.choices && json.choices[0] && json.choices[0].delta && json.choices[0].delta.audio;
-        if(audio && audio.data) stmSchedule(pcmB64ToF32(audio.data));
-      }catch(e){/* 忽略坏行 */}
-    }
+}
+function scrollCatalogToCurrent(){
+  const cur = $('#cat-list .cat-row.cur');
+  if(cur) cur.scrollIntoView({block:'center'});
+  else $('#cat-list').scrollTop = 0;
+}
+
+/* 全文搜索：章节名 + 正文内容（正文从本地缓存读） */
+let searchTimer = null, searchToken = 0;
+function makeSnippet(plain, pos, len){
+  const start = Math.max(0, pos - 16), end = Math.min(plain.length, pos + len + 24);
+  const pre = plain.slice(start, pos).replace(/\n/g, ' ');
+  const mid = plain.slice(pos, pos + len).replace(/\n/g, ' ');
+  const post = plain.slice(pos + len, end).replace(/\n/g, ' ');
+  return (start > 0 ? '…' : '') + escapeHtml(pre) + '<mark>' + escapeHtml(mid) + '</mark>' +
+         escapeHtml(post) + (end < plain.length ? '…' : '');
+}
+async function runSearch(q){
+  const token = ++searchToken;
+  const ql = q.toLowerCase();
+  const rows = [];
+  for(let i = 0; i < chapters.length; i++){
+    if(token !== searchToken) return;                 // 输入已经变了，放弃这一轮
+    const c = chapters[i];
+    const nameHit = (chapterNo(i) + ' ' + c.name).toLowerCase().includes(ql);
+    let snippet = null;
+    try{
+      const data = await getChapter(i);
+      const plain = plainText(data.blocks);
+      const pos = plain.toLowerCase().indexOf(ql);
+      if(pos >= 0) snippet = makeSnippet(plain, pos, q.length);
+    }catch(e){ /* 拿不到正文就只按章节名匹配 */ }
+    if(nameHit || snippet) rows.push({i, snippet});
   }
-  stm.done = true;
-}
-
-/* 轮询：刷新状态、检测本章播放结束 */
-function stmTick(){
-  if(!tts.active || tts.engine !== 'stream') return;
-  const played = stmPlayhead();
-  const buffered = stm.samples / TTS_SAMPLE_RATE;
-  $('#tts-status').textContent = (stm.done ? '' : '合成中·') + Math.floor(played) + 's / ' + Math.floor(buffered) + 's';
-  if(stm.done && played >= buffered - 0.1){
-    clearInterval(stm.timer);
-    ttsNextChapter();
-  }
-}
-
-/* 启动/重启整章流式播放（固定从本章开头开始） */
-async function ttsStartStreamFrom(){
-  const token = ++tts.token;
-  if(stm.controller){ try{ stm.controller.abort(); }catch(e){} }
-  clearInterval(stm.timer);
-  for(const s of stm.sources){ try{ s.stop(); }catch(e){} }
-  stm.sources = []; stm.chunks = []; stm.samples = 0; stm.done = false;
-  stm.rate = ttsCfg.speed;
-  if(!ttsAC) ttsAC = new (window.AudioContext || window.webkitAudioContext)();
-  await ttsAC.resume().catch(()=>{});
-  stm.anchorSample = 0;
-  stm.anchorTime = ttsAC.currentTime;
-  stm.nextTime = ttsAC.currentTime + 0.05;
-  $('#tts-status').textContent = '合成中…';
-  stm.timer = setInterval(stmTick, 400);
-  stm.controller = new AbortController();
-  const text = tts.blocks.map(b=>b.x).join('\n');
-  stmFetchChapter(text).catch(e=>{
-    if(token !== tts.token) return;
-    stm.done = true;
-    if(stm.samples === 0){
-      $('#tts-status').textContent = '出错';
-      ttsSetPlayIcon(false);
-      toast('语音合成失败：' + ttsErrMsg(e));
-    }
-  });
-  ttsSetPlayIcon(true);
-}
-
-/* 倍速：两套引擎通用 */
-function ttsApplySpeed(s){
-  ttsCfg.speed = s;
-  ttsAudio.playbackRate = s;
-  if(tts.active && tts.engine === 'stream' && ttsAC){
-    const ph = stmPlayhead();
-    stm.rate = s;
-    stmSeek(Math.floor(ph * TTS_SAMPLE_RATE));
-  }
-  saveTtsCfg(); applyTtsUI();
-}
-
-/* ---------- 播放引擎 ---------- */
-function ttsSetPlayIcon(playing){
-  tts.playing = playing;
-  $('#tts-play').textContent = playing ? '❚❚' : '▶';
-}
-
-function ttsBlockHtml(b, active){
-  const cls = active ? ' class="tts-cur"' : '';
-  if(b.t==='h1') return '<h1'+cls+'>'+escapeHtml(b.x)+'</h1>';
-  if(b.t==='h2') return '<h2'+cls+'>'+escapeHtml(b.x)+'</h2>';
-  return '<p'+cls+'>'+escapeHtml(b.x)+'</p>';
-}
-
-/* 高亮当前朗读段落，并让页面跟随朗读位置 */
-function ttsRenderHighlight(){
-  if(!tts.blocks) return;
-  if(state.mode === 'paged'){
-    if(!pages.length) return;
-    let p = 0;
-    for(let i=0;i<pages.length;i++){ if(pages[i].start <= tts.blockIdx) p = i; else break; }
-    curPage = p;
-    const end = (p+1 < pages.length) ? pages[p+1].start : tts.blocks.length;
-    let html = '';
-    for(let bi=pages[p].start; bi<end; bi++) html += ttsBlockHtml(tts.blocks[bi], bi===tts.blockIdx);
-    $('#page-over').innerHTML = html;
-    $('#page-under').innerHTML = '';
-    $('#foot-page').textContent = (p+1) + ' / ' + Math.max(1, pages.length);
+  if(token !== searchToken) return;
+  const list = $('#cat-list');
+  if(!rows.length){
+    list.innerHTML = '<div class="cat-empty">没有找到「' + escapeHtml(q) + '」</div>';
   }else{
-    const kids = $('#scroll-content').children;
-    for(let i=0;i<kids.length;i++) kids[i].classList.toggle('tts-cur', i===tts.blockIdx);
-    const el = kids[tts.blockIdx];
-    if(el) el.scrollIntoView({block:'center', behavior:'smooth'});
+    list.innerHTML = rows.map(r=>catRowHtml(r.i, q, r.snippet)).join('');
   }
-}
-function ttsClearHighlight(){
-  if(state.mode === 'paged'){
-    if(pages.length && pages[curPage]) $('#page-over').innerHTML = pages[curPage].html || '';
-  }else{
-    for(const el of document.querySelectorAll('#scroll-content .tts-cur')) el.classList.remove('tts-cur');
-  }
+  updateCatalogSub(rows.length);
 }
 
-function currentStartBlock(){
-  if(state.mode === 'paged'){
-    return pages.length ? pages[curPage].start : 0;
-  }
-  const area = $('#scroll-area');
-  const kids = $('#scroll-content').children;
-  for(let i=0;i<kids.length;i++){
-    if(kids[i].offsetTop + kids[i].offsetHeight > area.scrollTop) return i;
-  }
-  return 0;
+function stripTags(html){
+  return html.replace(/<[^>]+>/g, '')
+             .replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+             .replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 }
 
-async function ttsPlayBlock(i){
-  const token = ++tts.token;
-  tts.blockIdx = i;
-  $('#tts-status').textContent = '第 ' + (i+1) + '/' + tts.blocks.length + ' 段';
-  ttsRenderHighlight();
+/* 从搜索结果跳过去，并尽量落在命中内容所在的那一页 */
+async function jumpToSearchResult(idx, q){
+  const dir = idx >= state.chapter ? 1 : -1;
+  let page = 0;
   try{
-    const key = state.chapter + ':' + i;
-    let url = tts.cache.get(key);
-    if(!url){
-      $('#tts-status').textContent = '合成中… ' + (i+1) + '/' + tts.blocks.length;
-      const blob = await ttsFetchAudio(tts.blocks[i].x);
-      url = URL.createObjectURL(blob);
-      tts.cache.set(key, url);
+    const data = await getChapter(idx);
+    const tp = paginate(idx, data.blocks, chapters[idx].dir);
+    if(q){
+      const ql = q.toLowerCase();
+      const hit = tp.findIndex(h=>stripTags(h).toLowerCase().includes(ql));
+      if(hit >= 0) page = hit;
     }
-    if(token !== tts.token) return;
-    $('#tts-status').textContent = '第 ' + (i+1) + '/' + tts.blocks.length + ' 段';
-    ttsAudio.src = url;
-    ttsAudio.playbackRate = ttsCfg.speed;
-    await ttsAudio.play();
-    if(token !== tts.token) return;
-    ttsSetPlayIcon(true);
-    ttsPrefetch(i+1);
+    pages = tp;
+    if(onCover){
+      setCurrent(idx); state.page = page;
+      await enterReader();
+    }else{
+      await turnTo(idx, page, dir);
+    }
   }catch(e){
-    if(token !== tts.token) return;
-    ttsSetPlayIcon(false);
-    $('#tts-status').textContent = '出错';
-    toast('语音合成失败：' + ttsErrMsg(e));
+    toast('加载失败：' + e.message);
   }
-}
-function ttsPrefetch(i){
-  if(!tts.blocks || i >= tts.blocks.length) return;
-  const key = state.chapter + ':' + i;
-  if(tts.cache.has(key)) return;
-  ttsFetchAudio(tts.blocks[i].x)
-    .then(blob => tts.cache.set(key, URL.createObjectURL(blob)))
-    .catch(()=>{});
 }
 
-async function ttsNextChapter(){
-  if(state.chapter >= BOOK.chapters.length-1){ ttsStop(); toast('已读完最后一章'); return; }
-  $('#tts-status').textContent = '加载下一章…';
-  await showChapter(state.chapter+1, 0);
-  tts.blocks = await loadBlocks(state.chapter);
-  tts.blockIdx = 0;
-  ttsMediaSession();
-  if(tts.engine === 'stream') ttsStartStreamFrom();
-  else ttsPlayBlock(0);
+function bindCatalog(){
+  const input = $('#cat-search');
+  input.addEventListener('input', ()=>{
+    $('#cat-clear').classList.toggle('show', !!input.value);
+    clearTimeout(searchTimer);
+    const q = input.value.trim();
+    if(!q){ searchToken++; buildCatalog(); scrollCatalogToCurrent(); return; }
+    searchTimer = setTimeout(()=>runSearch(q), 260);
+  });
+  $('#cat-clear').addEventListener('click', ()=>{
+    input.value = '';
+    $('#cat-clear').classList.remove('show');
+    searchToken++;
+    buildCatalog();
+    scrollCatalogToCurrent();
+  });
+  $('#cat-list').addEventListener('click', e=>{
+    const row = e.target.closest('.cat-row');
+    if(!row) return;
+    const idx = +row.dataset.i;
+    const q = input.value.trim();
+    closeSheets();
+    if(q) jumpToSearchResult(idx, q);
+    else if(onCover){ setCurrent(idx); state.page = 0; enterReader(); }
+    else turnTo(idx, 0, idx >= state.chapter ? 1 : -1);
+  });
 }
 
-async function ttsStart(){
-  if(!ttsCfg.apiKey){ toast('请先填写 API Key'); openTtsSheet(); return; }
-  if(tts.active) ttsStop();   // 先停掉可能正在进行的播放
-  try{ tts.blocks = await loadBlocks(state.chapter); }
-  catch(e){ toast('章节加载失败：' + e.message); return; }
-  tts.blockIdx = currentStartBlock();
-  tts.active = true;
-  tts.engine = ttsCfg.type === 'mimo' ? 'stream' : 'paragraph';
-  $('#tts-bar').classList.add('show');
-  ttsMediaSession();
-  if(tts.engine === 'stream') ttsStartStreamFrom();
-  else ttsPlayBlock(tts.blockIdx);
+/* ================= 设置 ================= */
+const FS_MIN = 14, FS_MAX = 30;
+
+function applyTheme(){
+  const root = document.documentElement;
+  const bg = state.mode === 'night' ? state.bgNight : state.bgDay;
+  root.dataset.mode = state.mode;
+  root.dataset.bg = bg;
+  root.dataset.font = state.font;
+  root.style.setProperty('--fs', state.fontSize + 'px');
+  const themeColor = getComputedStyle(root).getPropertyValue('--bg').trim();
+  if(themeColor) $('#meta-theme-color').setAttribute('content', themeColor);
+
+  $('#fs-val').textContent = state.fontSize;
+  document.querySelectorAll('.sw').forEach(b=>{
+    b.classList.toggle('on', b.dataset.mode === state.mode && b.dataset.bg === bg);
+  });
+  document.querySelectorAll('.opt[data-font]').forEach(b=>{
+    b.classList.toggle('on', b.dataset.font === state.font);
+  });
+  $('#night-label').textContent = state.mode === 'night' ? '日间' : '夜间';
+  $('#ico-night').innerHTML = state.mode === 'night'
+    ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>'
+    : '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>';
 }
-function ttsStop(){
-  tts.token++;
-  tts.active = false;
-  // 流式引擎清理
-  if(stm.controller){ try{ stm.controller.abort(); }catch(e){} }
-  clearInterval(stm.timer);
-  for(const s of stm.sources){ try{ s.stop(); }catch(e){} }
-  stm.sources = []; stm.chunks = []; stm.samples = 0;
-  if(ttsAC) ttsAC.suspend().catch(()=>{});
-  // 逐段引擎清理
-  ttsAudio.pause();
-  ttsAudio.removeAttribute('src');
-  ttsAudio.load();
-  for(const u of tts.cache.values()) URL.revokeObjectURL(u);
-  tts.cache.clear();
-  $('#tts-bar').classList.remove('show');
-  ttsClearHighlight();
-  ttsSetPlayIcon(false);
-  if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = null; }catch(e){} }
+
+let relayoutTimer = null;
+function relayoutSoon(){
+  clearTimeout(relayoutTimer);
+  relayoutTimer = setTimeout(relayout, 200);
 }
-function ttsToggle(){
-  if(!tts.active) return;
-  if(tts.engine === 'stream'){
-    if(!ttsAC) return;
-    if(ttsAC.state === 'running'){ ttsAC.suspend(); ttsSetPlayIcon(false); }
-    else{ ttsAC.resume(); ttsSetPlayIcon(true); }
-    return;
-  }
-  if(ttsAudio.paused){
-    ttsAudio.play().then(()=>ttsSetPlayIcon(true)).catch(e=>toast('播放失败：' + ttsErrMsg(e)));
-  }else{
-    ttsAudio.pause();
-    ttsSetPlayIcon(false);
-  }
-}
-function ttsSkip(d){
-  if(!tts.active || !tts.blocks) return;
-  // 流式整章模式下为章节粒度：« 重读本章，» 下一章
-  if(tts.engine === 'stream'){
-    if(d < 0){ stmSeek(0); toast('回到本章开头'); }
-    else ttsNextChapter();
-    return;
-  }
-  const ni = tts.blockIdx + d;
-  if(ni < 0){ toast('已经是第一段了'); return; }
-  if(ni >= tts.blocks.length){ ttsNextChapter(); return; }
-  ttsPlayBlock(ni);
-}
-function ttsMediaSession(){
-  if(!('mediaSession' in navigator)) return;
+async function relayout(){
+  pageCache.clear();
+  if(onCover) return;
+  const r = pages.length > 1 ? curPage / (pages.length - 1) : 0;
   try{
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: chapterTitle(state.chapter),
-      artist: BOOK.series + '：' + BOOK.volume
+    const data = await getChapter(state.chapter);
+    pages = paginate(state.chapter, data.blocks, chapters[state.chapter].dir);
+    curPage = Math.max(0, Math.min(pages.length - 1, Math.round(r * (pages.length - 1))));
+    const html = pages[curPage] || '';
+    elUnder.innerHTML = html;
+    currentHtml = html;
+    state.page = curPage;
+    updateChrome();
+    saveState();
+  }catch(e){ /* 忽略 */ }
+}
+
+function bindSettings(){
+  document.querySelectorAll('.sw').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const mode = btn.dataset.mode, bg = btn.dataset.bg;
+      state.mode = mode;
+      if(mode === 'night') state.bgNight = bg; else state.bgDay = bg;
+      applyTheme(); saveState();
     });
-    navigator.mediaSession.setActionHandler('play', ttsToggle);
-    navigator.mediaSession.setActionHandler('pause', ttsToggle);
-    navigator.mediaSession.setActionHandler('previoustrack', ()=>ttsSkip(-1));
-    navigator.mediaSession.setActionHandler('nexttrack', ()=>ttsSkip(1));
+  });
+  document.querySelectorAll('.opt[data-font]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      state.font = btn.dataset.font;
+      applyTheme(); saveState();
+      await fontReady();
+      relayout();
+    });
+  });
+  $('#fs-minus').addEventListener('click', ()=>setFontSize(state.fontSize - 1));
+  $('#fs-plus').addEventListener('click', ()=>setFontSize(state.fontSize + 1));
+  $('#btn-night').addEventListener('click', ()=>{
+    state.mode = state.mode === 'night' ? 'day' : 'night';
+    applyTheme(); saveState();
+  });
+  $('#btn-recache').addEventListener('click', redownloadAll);
+}
+function setFontSize(v){
+  v = Math.max(FS_MIN, Math.min(FS_MAX, v));
+  if(v === state.fontSize) return;
+  state.fontSize = v;
+  applyTheme(); saveState();
+  relayout();
+}
+async function fontReady(){
+  if(!document.fonts || !document.fonts.ready) return;
+  try{
+    await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r, 1200))]);
   }catch(e){}
 }
 
-ttsAudio.addEventListener('ended', ()=>{
-  if(!tts.active || tts.engine !== 'paragraph' || !tts.blocks) return;
-  if(tts.blockIdx + 1 < tts.blocks.length) ttsPlayBlock(tts.blockIdx + 1);
-  else ttsNextChapter();
-});
-
-/* ---------- 听书设置界面 ---------- */
-function openTtsSheet(){
-  $('#drawer').classList.remove('show');
-  document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('show'));
-  $('#tts-sheet').classList.add('show');
-  $('#mask').classList.add('show');
+/* ================= 弹层 ================= */
+function anySheetOpen(){
+  return $('#catalog').classList.contains('on') || $('#settings').classList.contains('on');
 }
-function applyTtsUI(){
-  document.querySelectorAll('[data-tts-type]').forEach(b=>b.classList.toggle('on', b.dataset.ttsType === ttsCfg.type));
-  $('#tts-endpoint').value = ttsCfg.endpoint;
-  $('#tts-key').value = ttsCfg.apiKey;
-  $('#tts-model').value = ttsCfg.model;
-  $('#tts-voice').value = ttsCfg.voice;
-  $('#tts-style').value = ttsCfg.style;
-  $('#tts-style-row').style.display = ttsCfg.type === 'mimo' ? '' : 'none';
-  const dl = $('#tts-voices');
-  dl.innerHTML = '';
-  (TTS_PRESETS[ttsCfg.type].voices || []).forEach(v=>{
-    const o = document.createElement('option');
-    o.value = v;
-    dl.appendChild(o);
-  });
-  document.querySelectorAll('#tts-sheet [data-speed]').forEach(b=>b.classList.toggle('on', parseFloat(b.dataset.speed) === ttsCfg.speed));
-  $('#tts-speedbtn').textContent = ttsCfg.speed + 'x';
-  $('#tts-start').textContent = ttsCfg.type === 'mimo' ? '▶ 从本章开头开始听书' : '▶ 从当前位置开始听书';
-}
-
-$('#btn-tts').addEventListener('click', openTtsSheet);
-$('#tts-start').addEventListener('click', ()=>{ closePanels(); hideUI(); ttsStart(); });
-$('#tts-play').addEventListener('click', ttsToggle);
-$('#tts-stop').addEventListener('click', ttsStop);
-$('#tts-prev').addEventListener('click', ()=>ttsSkip(-1));
-$('#tts-next').addEventListener('click', ()=>ttsSkip(1));
-$('#tts-speedbtn').addEventListener('click', ()=>{
-  const S = [0.75, 1, 1.25, 1.5, 2];
-  const i = (S.indexOf(ttsCfg.speed) + 1) % S.length;
-  ttsApplySpeed(S[i]);
-});
-document.querySelectorAll('[data-tts-type]').forEach(b=>b.addEventListener('click', ()=>{
-  ttsCfg.type = b.dataset.ttsType;
-  const p = TTS_PRESETS[ttsCfg.type];
-  ttsCfg.endpoint = p.endpoint;
-  ttsCfg.model = p.model;
-  ttsCfg.voice = p.voices[0];
-  saveTtsCfg(); applyTtsUI();
-}));
-document.querySelectorAll('#tts-sheet [data-speed]').forEach(b=>b.addEventListener('click', ()=>{
-  ttsApplySpeed(parseFloat(b.dataset.speed));
-}));
-[['#tts-endpoint','endpoint'],['#tts-key','apiKey'],['#tts-model','model'],['#tts-voice','voice'],['#tts-style','style']]
-.forEach(([sel, key])=>{
-  $(sel).addEventListener('input', e=>{ ttsCfg[key] = e.target.value.trim(); saveTtsCfg(); });
-});
-
-/* ================= 评论（giscus） =================
- * 评论数据存放在 GitHub Discussions（General 分类），
- * 页面与讨论的对应方式：mapping=specific，按 term 关联——
- * - 本章评论：term = 「部名/章节文件名（去 .md）」，如 心火长明/0003_休养
- * - 全书书评：term = 「系列名：部名｜全书书评」
- * 注意：章节文件改名后该章会关联到新讨论（旧讨论仍留在仓库 Discussions 里）。
- * 切换 term / 主题通过 postMessage setConfig 热更新，不重复加载 iframe。
- * ============================================================== */
-const GISCUS = {
-  repo: 'Kirarineko/AzureHomebound',
-  repoId: 'R_kgDOTvRvvQ',
-  category: 'General',
-  categoryId: 'DIC_kwDOTvRvvc4DEQFe',
-};
-// 阅读器主题 -> giscus 主题
-const CM_THEME = { light: 'gruvbox_light', eye: 'light', dark: 'transparent_dark' };
-const cm = { scope: 'chapter', injected: false, curTerm: null, curTheme: null };
-
-function cmTerm(){
-  if(cm.scope === 'book') return BOOK.series + '：' + BOOK.volume + '｜全书书评';
-  return BOOK.volume + '/' + chapterFile(state.chapter).replace(/\.md$/, '');
-}
-
-function giscusPost(cfg){
-  const f = document.querySelector('#giscus-box iframe.giscus-frame');
-  if(!f || !f.contentWindow) return false;
-  f.contentWindow.postMessage({giscus: {setConfig: cfg}}, 'https://giscus.app');
-  return true;
-}
-
-function giscusInject(){
-  const box = $('#giscus-box');
-  box.innerHTML = '';
-  const s = document.createElement('script');
-  s.src = 'https://giscus.app/client.js';
-  s.async = true;
-  s.crossOrigin = 'anonymous';
-  s.setAttribute('data-repo', GISCUS.repo);
-  s.setAttribute('data-repo-id', GISCUS.repoId);
-  s.setAttribute('data-category', GISCUS.category);
-  s.setAttribute('data-category-id', GISCUS.categoryId);
-  s.setAttribute('data-mapping', 'specific');
-  s.setAttribute('data-term', cmTerm());
-  s.setAttribute('data-strict', '0');
-  s.setAttribute('data-reactions-enabled', '1');
-  s.setAttribute('data-emit-metadata', '1');
-  s.setAttribute('data-input-position', 'top');
-  s.setAttribute('data-theme', CM_THEME[state.theme] || 'light');
-  s.setAttribute('data-lang', 'zh-CN');
-  box.appendChild(s);
-  cm.injected = true;
-  cm.curTerm = cmTerm();
-  cm.curTheme = state.theme;
-}
-
-/* 面板打开期间，把当前 term/主题同步给 giscus */
-function cmRefresh(){
-  if(!$('#cm-sheet').classList.contains('show')) return;
-  if(!cm.injected){ giscusInject(); return; }
-  const term = cmTerm(), theme = CM_THEME[state.theme] || 'light';
-  const cfg = {};
-  if(term !== cm.curTerm) cfg.term = term;
-  if(theme !== cm.curTheme) cfg.theme = theme;
-  if(!Object.keys(cfg).length) return;
-  if(giscusPost(cfg)){
-    cm.curTerm = term;
-    cm.curTheme = theme;
+function openSheet(id){
+  closeSheets();
+  hideUI();
+  if(id === 'catalog'){
+    const q = $('#cat-search').value.trim();
+    if(q) runSearch(q); else buildCatalog();
   }else{
-    giscusInject(); // iframe 尚未建好：直接按最新配置重建
+    updateCacheStatus();
   }
+  $('#mask').classList.add('on');
+  $('#' + id).classList.add('on');
+  if(id === 'catalog' && !$('#cat-search').value.trim()) setTimeout(scrollCatalogToCurrent, 320);
+}
+function closeSheets(){
+  $('#mask').classList.remove('on');
+  $('#catalog').classList.remove('on');
+  $('#settings').classList.remove('on');
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
 
-/* giscus 就绪 / 讨论加载完成时会向父页面发消息，借机补齐可能被丢掉的配置变更 */
-window.addEventListener('message', e=>{
-  if(e.origin !== 'https://giscus.app') return;
-  cmRefresh();
-});
-
-function openComments(){
-  $('#drawer').classList.remove('show');
-  document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('show'));
-  $('#cm-sheet').classList.add('show');
-  $('#mask').classList.add('show');
-  if(!cm.injected) giscusInject(); else cmRefresh();
+function bindChrome(){
+  $('#btn-exit').addEventListener('click', showCover);
+  $('#btn-catalog').addEventListener('click', ()=>openSheet('catalog'));
+  $('#btn-settings').addEventListener('click', ()=>openSheet('settings'));
+  $('#mask').addEventListener('click', closeSheets);
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeSheets));
 }
 
-document.querySelectorAll('[data-cm-scope]').forEach(b=>b.addEventListener('click', ()=>{
-  cm.scope = b.dataset.cmScope;
-  document.querySelectorAll('[data-cm-scope]').forEach(x=>x.classList.toggle('on', x === b));
-  cmRefresh();
-}));
+/* ================= 启动 ================= */
+async function boot(){
+  applyTheme();
+  $('#topbar-title').textContent = BOOK.title;
+  bindChrome();
+  bindGestures();
+  bindTrack();
+  bindCatalog();
+  bindSettings();
 
-/* ================= 事件绑定 ================= */
-$('#zone-prev').addEventListener('click', ()=>{ if(!uiVisible) prevPage(); });
-$('#zone-next').addEventListener('click', ()=>{ if(!uiVisible) nextPage(); });
-$('#zone-mid').addEventListener('click', toggleUI);
+  const loading = $('#loading');
 
-// 滑动手势（翻页模式）
-let touchX = 0, touchY = 0;
-$('#stage').addEventListener('touchstart', e=>{
-  touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
-}, {passive:true});
-$('#stage').addEventListener('touchend', e=>{
-  if(state.mode !== 'paged' || uiVisible) return;
-  const dx = e.changedTouches[0].clientX - touchX;
-  const dy = e.changedTouches[0].clientY - touchY;
-  if(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4){
-    dx < 0 ? nextPage() : prevPage();
-  }
-}, {passive:true});
-
-// 键盘
-document.addEventListener('keydown', e=>{
-  if(e.key === 'ArrowRight' || e.key === 'PageDown'){ state.mode==='paged' ? nextPage() : $('#scroll-area').scrollBy({top:innerHeight*0.9,behavior:'smooth'}); }
-  else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ state.mode==='paged' ? prevPage() : $('#scroll-area').scrollBy({top:-innerHeight*0.9,behavior:'smooth'}); }
-  else if(e.key === 'Escape'){ closePanels(); hideUI(); }
-});
-
-// 底栏
-$('#btn-catalog').addEventListener('click', openDrawer);
-$('#btn-comments').addEventListener('click', openComments);
-$('#btn-settings').addEventListener('click', openSheet);
-$('#btn-back').addEventListener('click', hideUI);
-$('#btn-theme').addEventListener('click', ()=>{
-  state.theme = state.theme === 'light' ? 'dark' : (state.theme === 'dark' ? 'eye' : 'light');
-  applySettings(); saveState();
-});
-
-// 遮罩
-$('#mask').addEventListener('click', closePanels);
-
-// 设置面板
-document.querySelectorAll('.sheet [data-font]').forEach(b=>b.addEventListener('click', ()=>{
-  state.font = b.dataset.font; applySettings(); relayout(); saveState();
-}));
-document.querySelectorAll('.sheet [data-lh]').forEach(b=>b.addEventListener('click', ()=>{
-  state.lineHeight = parseFloat(b.dataset.lh); applySettings(); relayout(); saveState();
-}));
-document.querySelectorAll('.sheet [data-theme-opt]').forEach(b=>b.addEventListener('click', ()=>{
-  state.theme = b.dataset.themeOpt; applySettings(); saveState();
-}));
-document.querySelectorAll('.sheet [data-mode]').forEach(b=>b.addEventListener('click', ()=>{
-  switchMode(b.dataset.mode);
-}));
-$('#fs-minus').addEventListener('click', ()=>{
-  state.fontSize = Math.max(14, state.fontSize - 1);
-  applySettings(); relayout(); saveState();
-});
-$('#fs-plus').addEventListener('click', ()=>{
-  state.fontSize = Math.min(28, state.fontSize + 1);
-  applySettings(); relayout(); saveState();
-});
-
-// 滚动模式：记录进度
-let scrollSaveTimer = null;
-$('#scroll-area').addEventListener('scroll', ()=>{
-  clearTimeout(scrollSaveTimer);
-  scrollSaveTimer = setTimeout(saveState, 400);
-}, {passive:true});
-
-// 窗口尺寸变化
-let resizeTimer = null;
-window.addEventListener('resize', ()=>{
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(relayout, 150);
-});
-window.addEventListener('beforeunload', saveState);
-
-// 网络字体加载完成后字宽会变，重新分页一次
-if(document.fonts && document.fonts.ready){
-  document.fonts.ready.then(()=>relayout());
-}
-
-/* ================= 章节自动发现（GitHub API） ================= */
-async function discoverChapters(){
-  const CACHE_KEY = 'xinhuo-chapters-v2';
-  let cached = null;
-  try{ cached = JSON.parse(localStorage.getItem(CACHE_KEY)); }catch(e){}
-  const fresh = cached && cached.list && cached.list.length && (Date.now() - cached.ts < 10*60*1000);
-
-  let list = fresh ? cached.list : null;
-  if(!list){
+  // 1) 章节清单：先用本地缓存的清单秒进，再后台向 GitHub 核对
+  const cachedList = loadListCache();
+  let haveList = false;
+  if(cachedList && Array.isArray(cachedList.items) && cachedList.items.length){
     try{
-      const res = await fetch('https://api.github.com/repos/' + GITHUB.owner + '/' + GITHUB.repo + '/contents/' + encodeURIComponent(BOOK.dir));
-      if(res.ok){
-        const arr = await res.json();
-        if(Array.isArray(arr)){
-          const num = n => { const m = n.match(/^(\d+)/); return m ? parseInt(m[1],10) : 1e9; };
-          list = arr
-            .filter(x => x.name.endsWith('.md') && !x.name.startsWith('.'))
-            .sort((a,b)=> num(a.name) - num(b.name) || a.name.localeCompare(b.name))
-            .map(x => ({file: x.name, url: x.download_url || null}));
-        }
+      applyListing(cachedList.items, 'cache');
+      haveList = true;
+    }catch(e){ /* 缓存坏了就当没有 */ }
+  }
+  if(!haveList){
+    try{
+      const items = await fetchListing();
+      saveListCache(items);
+      applyListing(items, 'api');
+      haveList = true;
+    }catch(e){
+      try{
+        const items = await fetchIndexJson();
+        applyListing(items, 'index.json');
+        haveList = true;
+      }catch(e2){
+        loading.innerHTML = '<div><b>无法获取章节清单</b>' + escapeHtml(e.message) +
+          '<br>也试过 ' + escapeHtml(BOOK.index) + '，同样失败：' + escapeHtml(e2.message) +
+          '<br>请确认仓库 <code>' + escapeHtml(BOOK.repo.owner + '/' + BOOK.repo.repo) +
+          '</code> 是公开的，且 <code>' + escapeHtml(BOOK.dir) + '</code> 目录里有章节文件</div>';
+        return;
       }
-    }catch(e){ list = null; }
-    if(list && list.length){
-      try{ localStorage.setItem(CACHE_KEY, JSON.stringify({ts: Date.now(), list})); }catch(e){}
     }
   }
-  // 网络失败时先用过期缓存，其次用内置备用清单
-  if(!list || !list.length){
-    if(cached && cached.list && cached.list.length) list = cached.list;
-    else list = FALLBACK_CHAPTERS.map(f => ({file: f, url: null}));
+
+  // 2) 记录的位置对不上（章节被删 / 改名）就回到第一章
+  let idx = chapters.findIndex(c=>c.path === state.path);
+  if(idx < 0) idx = Math.max(0, Math.min(chapters.length - 1, state.chapter | 0));
+  setCurrent(idx);
+  state.page = Math.max(0, state.page | 0);
+
+  await fontReady();
+
+  // 3) 有阅读记录就直接回到上次位置，否则停在扉页
+  let resumed = false;
+  if(RESUME_DIRECTLY && state.hasProgress){
+    try{
+      const data = await getChapter(idx);
+      pages = paginate(idx, data.blocks, chapters[idx].dir);
+      curPage = Math.max(0, Math.min(pages.length - 1, state.page));
+      currentHtml = pages[curPage] || '';
+      elUnder.innerHTML = currentHtml;
+      onCover = false;
+      resumed = true;
+      $('#foot').style.visibility = 'visible';
+      updateChrome();
+    }catch(e){
+      toast('章节加载失败：' + e.message);
+    }
   }
-  BOOK.chapters = list;
+  if(!resumed){
+    onCover = true;
+    currentHtml = coverHtml();
+    elUnder.innerHTML = currentHtml;
+    $('#foot').style.visibility = 'hidden';
+    layoutCoverImages();
+  }
+  loading.classList.add('done');
+
+  // 4) 静默缓存全部章节
+  queueCacheAll(idx);
+  // 5) 后台核对清单（章节有增删改就更新）
+  revalidateListing(false);
+
+  // 字体晚到、窗口尺寸变化时重新分页
+  if(document.fonts){
+    let fontTimer = null;
+    const onFonts = ()=>{
+      clearTimeout(fontTimer);
+      fontTimer = setTimeout(()=>{ if(!onCover) relayout(); }, 300);
+    };
+    document.fonts.addEventListener('loadingdone', onFonts);
+    document.fonts.ready.then(onFonts);
+  }
+  let resizeTimer = null;
+  const onResize = ()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(()=>{ layoutCoverImages(); relayout(); }, 160);
+  };
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+  // 回到前台时核对一次清单；退到后台时保存位置
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden) saveState();
+    else revalidateListing(false);
+  });
+  window.addEventListener('pagehide', saveState);
 }
 
-/* ================= Service Worker 注册（PWA） ================= */
-if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
     navigator.serviceWorker.register('sw.js').catch(()=>{});
   });
 }
 
-/* ================= 启动 ================= */
-(async function init(){
-  if(location.protocol === 'file:'){
-    $('#loading').textContent = '请通过本地服务器或 GitHub Pages 访问（file:// 协议无法加载章节）';
-    return;
-  }
-  await discoverChapters();
-  // 保存的章节号超出范围时收敛到最后一章
-  if(state.chapter >= BOOK.chapters.length) state.chapter = Math.max(0, BOOK.chapters.length - 1);
-  buildCatalog();
-  applySettings();
-  applyTtsUI();
-  showChapter(state.chapter, state.ratio);
-})();
+boot();
 </script>
 </body>
 </html>

@@ -1,13 +1,13 @@
 {
-  "name": "青空归处：心火长明",
-  "short_name": "心火长明",
-  "description": "《心火长明》在线阅读",
+  "name": "青空归处",
+  "short_name": "青空归处",
+  "description": "《青空归处》在线阅读",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f2e8",
-  "theme_color": "#f7f2e8",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "categories": ["books", "entertainment"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

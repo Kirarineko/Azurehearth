@@ -128,6 +128,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .page-inner a{color:var(--accent);text-decoration:underline}
 .page-inner img{display:block;max-width:100%;max-height:60vh;height:auto;margin:.9em auto;border-radius:6px}
 
+/* ---- 正文里手写的 HTML（HTML 块 + 段落里的内联标签）---- */
+.page-inner .raw-html{margin:.9em 0}
+.page-inner .raw-html > :first-child{margin-top:0}
+.page-inner .raw-html > :last-child{margin-bottom:0}
+.page-inner .raw-html p{text-indent:0;text-align:left;white-space:normal;margin:0 0 .6em}
+.page-inner table{border-collapse:collapse;margin:.9em auto;max-width:100%;font-size:.95em}
+.page-inner th,.page-inner td{border:1px solid var(--border);padding:.35em .7em;text-align:left}
+.page-inner caption{caption-side:top;font-size:.9em;color:var(--muted);padding-bottom:.4em}
+.page-inner ruby rt{font-size:.5em}
+.page-inner mark{background:rgba(255,214,102,.55);color:inherit}
+.page-inner figure{margin:.9em 0;text-align:center}
+.page-inner figcaption{font-size:.88em;color:var(--muted);margin-top:.4em}
+.page-inner details{margin:.9em 0}
+.page-inner summary{cursor:pointer}
+
 /* ---- 翻页动画：整页平移 ---- */
 #leaf{
   position:absolute;inset:0;
@@ -819,6 +834,7 @@ function countWords(text){
   const lines = body.split('\n');
   if(lines.length && /^#{1,6}\s/.test(lines[0].trim())) body = lines.slice(1).join('\n');
   body = body.replace(/<!--[\s\S]*?-->/g, '')
+             .replace(RE_TAG, '')                       // HTML 标签本身不计入字数
              .replace(/\\[\\`*_{}\[\]()#+\-.!~>|]/g, '');
   return body.replace(/\s+/g, '').length;
 }
@@ -928,11 +944,107 @@ const RE_OL    = /^\d+[.)]\s+/;
 const RE_FENCE = /^```/;
 const RE_ESC   = /\\([\\`*_{}\[\]()#+\-.!~>|])/g;
 
+/* ---------------- 内联 HTML ----------------
+ * 正文里可以直接写 HTML（作者自己的排版），按白名单放行：
+ *   标签白名单外的整对丢掉（里面的文字留着）、on* 事件属性一律不要、
+ *   href / src 只允许 http(s) / 相对路径 / data:image。
+ * 白名单内标签之间的文字照样走 markdown（**加粗**、*斜体* 都能用）。
+ * ------------------------------------------- */
+const HTML_VOID = new Set(['br','hr','wbr','img','col','source','track','input']);
+const HTML_TAGS = new Set(('div span p br hr wbr b i u s strong em del ins mark small sub sup ' +
+  'ruby rb rt rtc rp blockquote pre code kbd samp var q cite abbr time ' +
+  'a img figure figcaption table caption colgroup col thead tbody tfoot tr th td ' +
+  'ul ol li dl dt dd h1 h2 h3 h4 h5 h6 ' +
+  'section article aside header footer main nav details summary center font bdi bdo').split(' '));
+const HTML_ATTRS = new Set(('style class id title lang dir align valign width height colspan rowspan span ' +
+  'href src alt target rel open start reversed value datetime cite color face size border ' +
+  'cellpadding cellspacing').split(' '));
+/* 只认白名单里的标签名：正文里写 "x<y 且 y>z" 这种不会被当成标签吞掉文字 */
+const RE_TAG = new RegExp(
+  String.raw`</?(${[...HTML_TAGS].join('|')})(?![a-zA-Z0-9-])(?:\s+(?:[^>"']|"[^"]*"|'[^']*')*)?/?>`, 'gi');
+const RE_TAG_STICKY = new RegExp(RE_TAG.source, 'yi');
+/* 这些元素连内容一起丢掉（不只是标签），免得脚本内容变成正文文字 */
+const RE_DANGEROUS = /<(script|style|iframe|object|embed|template|noscript|svg|math|textarea|title|applet|frame|frameset)\b[\s\S]*?<\/\1\s*>/gi;
+/* 行首出现这些标签时，整段按「HTML 块」处理（直到配对标签结束） */
+const RE_HTML_BLOCK = /^<(div|table|section|article|aside|header|footer|main|nav|figure|details|p|ul|ol|dl|blockquote|pre|h[1-6]|center)\b/i;
+
+function escapeAttr(s){
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function stripMdTags(s){ return String(s).replace(RE_TAG, ''); }
+function stripDangerous(s){ return String(s).replace(RE_DANGEROUS, ''); }
+
+/* 净化单个标签：白名单外返回空串（丢掉标签、保留文字），白名单内重建并过滤属性 */
+function sanitizeTag(tag){
+  const m = /^<(\/?)([a-zA-Z][a-zA-Z0-9-]*)([\s\S]*?)(\/?)>$/.exec(tag);
+  if(!m) return escapeHtml(tag);
+  const name = m[2].toLowerCase();
+  if(!HTML_TAGS.has(name)) return '';
+  if(m[1] === '/') return '</' + name + '>';
+
+  let attrs = '';
+  const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let a;
+  while((a = re.exec(m[3]))){
+    const k = a[1].toLowerCase();
+    if(k.startsWith('on')) continue;                    // on* 事件属性一律不要
+    if(!HTML_ATTRS.has(k)) continue;
+    let v = a[2] !== undefined ? a[2] : (a[3] !== undefined ? a[3] : (a[4] !== undefined ? a[4] : ''));
+    if(k === 'style'){
+      // 整条声明丢掉，而不是只删关键字（否则会留下 "width:alert(1))" 这种残渣）
+      v = v.split(';').filter(d => !/expression\s*\(|javascript\s*:|behaviou?r\s*:|-moz-binding|@import/i.test(d)).join(';');
+    }else if(k === 'href' || k === 'src'){
+      const t = v.replace(/[\s\u0000-\u001f]/g, '');
+      if(/^(javascript|vbscript|file):/i.test(t)) continue;
+      if(/^data:/i.test(t) && !/^data:image\//i.test(t)) continue;
+    }
+    attrs += ' ' + k + '="' + escapeAttr(v) + '"';
+  }
+  if(name === 'a'){
+    if(!/\starget=/.test(attrs)) attrs += ' target="_blank"';
+    if(!/\srel=/.test(attrs)) attrs += ' rel="noopener noreferrer"';
+  }
+  if(HTML_VOID.has(name)) return '<' + name + attrs + '>';
+  return m[4] === '/' ? '<' + name + attrs + '></' + name + '>' : '<' + name + attrs + '>';
+}
+
+/* 扫到位置 at：返回此刻还开着的元素（切页时两边各自补闭合 / 开启标签）；
+   如果 at 正好落在某个标签内部，返回 null 表示这里不能切 */
+function openTagsAt(raw, at){
+  const stack = [];
+  RE_TAG.lastIndex = 0;
+  let m;
+  while((m = RE_TAG.exec(raw))){
+    const s = m.index, e = s + m[0].length;
+    if(s >= at) break;
+    if(at > s && at < e) return null;
+    const tag = m[0];
+    if(/^<\//.test(tag)){ stack.pop(); continue; }
+    const nm = /^<([a-zA-Z][a-zA-Z0-9-]*)/.exec(tag);
+    if(!nm) continue;
+    if(/\/\s*>$/.test(tag) || HTML_VOID.has(nm[1].toLowerCase())) continue;
+    stack.push(tag);
+  }
+  return stack;
+}
+
+/* 一行里某个标签的开 / 闭数量差（用来找 HTML 块的结束行） */
+function tagDelta(line, tag){
+  let d = 0;
+  const re = new RegExp('<(/?)' + tag + '(?![a-zA-Z0-9-])((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>', 'gi');
+  let m;
+  while((m = re.exec(line))){
+    if(m[1] === '/') d--;
+    else if(!/\/\s*$/.test(m[2])) d++;
+  }
+  return d;
+}
+
 function isBlockStart(line){
   const t = line.trim();
   if(!t) return true;
   return RE_HEAD.test(t) || RE_HR.test(t) || RE_QUOTE.test(t) ||
-         RE_UL.test(t) || RE_OL.test(t) || RE_FENCE.test(t);
+         RE_UL.test(t) || RE_OL.test(t) || RE_FENCE.test(t) || RE_HTML_BLOCK.test(t);
 }
 
 function parseMarkdown(text){
@@ -956,6 +1068,22 @@ function parseMarkdown(text){
     const m = RE_HEAD.exec(t);
     if(m){ blocks.push({t:'h' + m[1].length, x:m[2].trim()}); i++; continue; }
     if(RE_HR.test(t)){ blocks.push({t:'hr', x:''}); i++; continue; }
+
+    // HTML 块：行首是块级标签，一直吃到配对标签结束
+    const hb = RE_HTML_BLOCK.exec(t);
+    if(hb){
+      const tag = hb[1].toLowerCase();
+      const buf = [lines[i]];
+      let depth = tagDelta(lines[i], tag);
+      i++;
+      while(i < lines.length && depth > 0 && buf.length < 500){
+        buf.push(lines[i]);
+        depth += tagDelta(lines[i], tag);
+        i++;
+      }
+      blocks.push({t:'html', x:buf.join('\n')});
+      continue;
+    }
 
     if(RE_QUOTE.test(t)){
       const buf = [];
@@ -981,7 +1109,7 @@ function parseMarkdown(text){
     const buf = [];
     while(i < lines.length && !isBlockStart(lines[i])){ buf.push(lines[i].trim()); i++; }
     const raw = buf.join('\n');
-    blocks.push({t:'p', x:raw, plain: !/[*`\[!~\\]/.test(raw)});
+    blocks.push({t:'p', x:raw, plain: !/[*`\[!~\\<]/.test(raw)});
   }
   return blocks;
 }
@@ -992,28 +1120,41 @@ function resolveAsset(dir, src){
 }
 
 function inlineMd(s, dir){
+  // 0) HTML 注释（批注不是正文）+ 危险元素（script / style / iframe …）连内容一起丢掉
+  s = stripDangerous(String(s).replace(/<!--[\s\S]*?-->/g, ''));
   // 1) 反斜杠转义 → 占位符（后面的标记规则就碰不到它们了）
   const esc = [];
-  s = String(s).replace(RE_ESC, (m, c)=>{ esc.push(c); return '\u0001' + (esc.length - 1) + '\u0001'; });
-  // 2) HTML 转义
+  s = s.replace(RE_ESC, (m, c)=>{ esc.push(c); return '\u0001' + (esc.length - 1) + '\u0001'; });
+  // 2) 内联 HTML 标签摘出来（净化后原样还原）：转义和强调规则都碰不到标签本身，
+  //    标签之间的文字照样走 markdown
+  const tags = [];
+  s = s.replace(RE_TAG, (m)=>{ tags.push(sanitizeTag(m)); return '\u0002' + (tags.length - 1) + '\u0002'; });
+  // 3) HTML 转义（剩下的纯文字）
   s = escapeHtml(s);
-  // 3) 行内代码先摘出来
+  // 4) 行内代码先摘出来
   const codes = [];
   s = s.replace(/`([^`\n]+)`/g, (m, c)=>{ codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
-  // 4) 图片 / 链接 / 加粗 / 斜体
+  // 5) 图片 / 链接 / 加粗 / 斜体
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, src)=>
     '<img src="' + resolveAsset(dir, src) + '" alt="' + alt + '">');
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, href)=>
     '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + txt + '</a>');
   s = s.replace(/\*\*([^*\s](?:[^*]*[^*\s])?)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*])\*([^*\s](?:[^*]*?[^*\s])?)\*(?!\*)/g, (m, pre, body)=> pre + '<em>' + body + '</em>');
-  // 5) 还原代码与转义
+  // 6) 还原代码、HTML 标签与转义
   s = s.replace(/\u0000(\d+)\u0000/g, (m, n)=>'<code>' + codes[+n] + '</code>');
+  s = s.replace(/\u0002(\d+)\u0002/g, (m, n)=>tags[+n]);
   s = s.replace(/\u0001(\d+)\u0001/g, (m, n)=>escapeHtml(esc[+n]));
   return s;
 }
 
 function makeNode(b, dir){
+  if(b.t === 'html'){
+    const node = document.createElement('div');
+    node.className = 'raw-html';
+    node.innerHTML = inlineMd(b.x, dir);   // 标签净化 + 标签之间的文字照样走 markdown
+    return node;
+  }
   let tag = b.t;
   if(b.t === 'quote') tag = 'blockquote';
   else if(b.t === 'code') tag = 'pre';
@@ -1048,6 +1189,12 @@ function scanTokens(raw){
   while(i < n){
     const c = raw[i];
     if(c === '\\' && i + 1 < n){ toks.push({type:'esc', s:i, e:i + 2}); i += 2; continue; }
+    if(c === '<'){                        // HTML 标签整体跳过：属性里的 * 不会被当成强调
+      RE_TAG_STICKY.lastIndex = i;
+      const m = RE_TAG_STICKY.exec(raw);
+      if(m && m.index === i){ i += m[0].length; continue; }
+      i++; continue;
+    }
     if(c === '`'){
       const j = raw.indexOf('`', i + 1);
       if(j > i){
@@ -1081,26 +1228,38 @@ function scanTokens(raw){
   return toks;
 }
 
-/* 在位置 k 切开，返回 {head, tail}，两边各自渲染后拼起来与原文一致；不能切时返回 null */
+/* 在位置 k 切开，返回 {head, tail}，两边各自渲染后拼起来与原文一致；不能切时返回 null。
+ * 强调标记内部可以切（两边各自补开闭标记）；HTML 元素内部也可以切，
+ * 由 openTagsAt 把此刻还开着的元素在两边补上闭合 / 开启标签；标签本身不能切。 */
 function splitRaw(raw, toks, k){
+  let r = null;
   for(const t of toks){
     if(k <= t.s || k >= t.e) continue;          // 在标记之外
     if(t.type === 'esc' || t.type === 'link') return null;
     if(k > t.innerS && k < t.innerE){
       const inner = raw.slice(t.innerS, t.innerE);
       const m = k - t.innerS;
-      return {
-        head: raw.slice(0, t.s) + t.open + inner.slice(0, m) + t.close,
-        tail: t.open + inner.slice(m) + t.close + raw.slice(t.e)
-      };
+      r = {at: k,
+           head: raw.slice(0, t.s) + t.open + inner.slice(0, m) + t.close,
+           tail: t.open + inner.slice(m) + t.close + raw.slice(t.e)};
+    }else{
+      const at = k <= t.innerS ? t.s : t.e;
+      r = {at: at, head: raw.slice(0, at), tail: raw.slice(at)};
     }
-    return k <= t.innerS
-      ? {head: raw.slice(0, t.s), tail: raw.slice(t.s)}
-      : {head: raw.slice(0, t.e), tail: raw.slice(t.e)};
+    break;
   }
-  return {head: raw.slice(0, k), tail: raw.slice(k)};
+  if(!r) r = {at: k, head: raw.slice(0, k), tail: raw.slice(k)};
+
+  const open = openTagsAt(raw, r.at);
+  if(!open) return null;                        // 切点落在标签中间
+  if(open.length){
+    r.head += open.map(t=>'</' + /^<([a-zA-Z][a-zA-Z0-9-]*)/.exec(t)[1].toLowerCase() + '>')
+                   .reverse().join('');
+    r.tail = open.join('') + r.tail;
+  }
+  return r;
 }
-function hasVisibleText(s){ return /[^\s*`\[\]()!~>\\]/.test(s); }
+function hasVisibleText(s){ return /[^\s*`\[\]()!~>\\]/.test(stripMdTags(s)); }
 
 /* ================= 分页 =================
  * 逐块放进测量层；放不下时把段落按字数二分切开，剩余部分去下一页，
@@ -1582,7 +1741,7 @@ function plainText(blocks){
     if(b.t === 'ul' || b.t === 'ol') out += b.items.join('\n') + '\n';
     else if(typeof b.x === 'string' && b.x) out += b.x + '\n';
   }
-  return out;
+  return stripMdTags(out);      // 搜索和片段里不要露出 HTML 标签（正文里的 < 原样保留）
 }
 
 function catRowHtml(i, q, snippet){

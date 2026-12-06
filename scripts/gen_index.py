@@ -37,6 +37,20 @@ OUT = ROOT / "index.json"
 CHAPTER_RE = re.compile(r"^(\d+)_(.+)\.md$")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 ESCAPE_RE = re.compile(r"\\[\\`*_{}\[\]()#+\-.!~>|]")
+# 和 index.html 里的 RE_TAG 保持一致：只认白名单标签名，HTML 标签本身不计入字数
+# （正文里写 "x<y 且 y>z" 这种不会被当成标签）
+TAG_NAMES = (
+    "div span p br hr wbr b i u s strong em del ins mark small sub sup "
+    "ruby rb rt rtc rp blockquote pre code kbd samp var q cite abbr time "
+    "a img figure figcaption table caption colgroup col thead tbody tfoot tr th td "
+    "ul ol li dl dt dd h1 h2 h3 h4 h5 h6 "
+    "section article aside header footer main nav details summary center font bdi bdo"
+).split()
+TAG_RE = re.compile(
+    r"</?(" + "|".join(TAG_NAMES) + r")(?![a-zA-Z0-9-])"
+    r"(?:\s+(?:[^>\"']|\"[^\"]*\"|'[^']*')*)?/?>",
+    re.I,
+)
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -74,7 +88,7 @@ def git_blob_sha(rel_path: Path, data: bytes):
 def count_words(text: str) -> int:
     """字数口径必须和 index.html 里的 countWords() 一致：
 
-    去掉首行标题、HTML 注释、转义反斜杠，再去掉所有空白后数字符数。
+    去掉首行标题、HTML 注释、HTML 标签、转义反斜杠，再去掉所有空白后数字符数。
     """
     body = text[1:] if text.startswith("\ufeff") else text
     body = re.sub(r"\r\n?", "\n", body)
@@ -82,6 +96,7 @@ def count_words(text: str) -> int:
     if lines and re.match(r"^#{1,6}\s", lines[0].strip()):
         body = "\n".join(lines[1:])
     body = COMMENT_RE.sub("", body)
+    body = TAG_RE.sub("", body)
     body = ESCAPE_RE.sub("", body)
     return len(re.sub(r"\s+", "", body))
 
